@@ -1,0 +1,863 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Comparateur de chaussons Vertika</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+/* Layout: three live app screens side by side (Explorer, Fiche, Comparer); on a phone the first one fills the screen. Tokens mirror src/index.css of the Vertika app. */
+:root {
+  --primary: hsl(213 54% 37%);
+  --primary-fg: #fff;
+  --sky: hsl(205 100% 68%);
+  --bg: hsl(220 20% 96%);
+  --page: hsl(220 18% 90%);
+  --fg: hsl(210 6% 21%);
+  --card: #fff;
+  --tile: hsl(220 22% 95%);
+  --muted: hsl(210 30% 92%);
+  --muted-fg: hsl(213 13% 43%);
+  --border: hsl(215 22% 88%);
+  --c1: hsl(213 54% 37%);
+  --c2: hsl(22 88% 52%);
+  --c3: hsl(162 58% 36%);
+  --good: hsl(152 55% 32%);
+  --good-bg: hsl(152 50% 92%);
+  --warn: hsl(32 85% 36%);
+  --warn-bg: hsl(38 90% 91%);
+  --frame: hsl(213 28% 13%);
+  --fr-bg: hsl(218 70% 94%);
+  --fr-fg: hsl(218 75% 34%);
+  --shadow: 0 1px 2px hsl(213 40% 20% / .05), 0 4px 14px hsl(213 40% 20% / .07);
+  --font: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --primary: hsl(205 92% 63%); --primary-fg: hsl(210 20% 10%);
+  --bg: hsl(216 18% 10%); --page: hsl(216 20% 6%); --fg: hsl(210 20% 94%); --card: hsl(216 17% 14%); --tile: hsl(220 18% 93%);
+  --muted: hsl(214 16% 20%); --muted-fg: hsl(215 12% 69%); --border: hsl(215 15% 24%);
+  --c1: hsl(205 92% 63%); --c2: hsl(24 92% 60%); --c3: hsl(158 55% 50%);
+  --good: hsl(150 55% 62%); --good-bg: hsl(152 35% 18%); --warn: hsl(38 90% 64%); --warn-bg: hsl(35 40% 18%);
+  --frame: hsl(216 14% 24%); --shadow: 0 1px 2px #0006; --fr-bg: hsl(218 35% 22%); --fr-fg: hsl(218 85% 80%);
+  color-scheme: dark;
+} }
+:root[data-theme="dark"] {
+  --primary: hsl(205 92% 63%); --primary-fg: hsl(210 20% 10%);
+  --bg: hsl(216 18% 10%); --page: hsl(216 20% 6%); --fg: hsl(210 20% 94%); --card: hsl(216 17% 14%); --tile: hsl(220 18% 93%);
+  --muted: hsl(214 16% 20%); --muted-fg: hsl(215 12% 69%); --border: hsl(215 15% 24%);
+  --c1: hsl(205 92% 63%); --c2: hsl(24 92% 60%); --c3: hsl(158 55% 50%);
+  --good: hsl(150 55% 62%); --good-bg: hsl(152 35% 18%); --warn: hsl(38 90% 64%); --warn-bg: hsl(35 40% 18%);
+  --frame: hsl(216 14% 24%); --shadow: 0 1px 2px #0006; --fr-bg: hsl(218 35% 22%); --fr-fg: hsl(218 85% 80%);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { background: var(--page); color: var(--fg); font-family: var(--font); font-size: 15px; line-height: 1.45; }
+button { font-family: inherit; }
+button:focus-visible, select:focus-visible, input:focus-visible, [role=button]:focus-visible { outline: 2px solid var(--sky); outline-offset: 2px; }
+
+.stage { min-height: 100%; display: flex; flex-direction: column; align-items: center; gap: 22px; padding-block: 28px 40px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.cap { text-align: center; display: flex; flex-direction: column; gap: 4px; }
+.cap b { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--primary); }
+.cap span { font-size: 14px; color: var(--muted-fg); }
+.phones { display: flex; gap: 34px; justify-content: center; flex-wrap: wrap; width: 100%; }
+.slot { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.slot > span { font-size: 13px; font-weight: 600; color: var(--muted-fg); }
+
+/* ---------- Phone ---------- */
+.phone { width: 380px; max-width: 100%; border-radius: 48px; padding: 10px; background: var(--frame); box-shadow: 0 30px 60px -24px hsl(213 50% 12% / .5); }
+.screen { position: relative; height: 790px; border-radius: 39px; overflow: hidden; background: var(--bg); display: flex; flex-direction: column; }
+.status { height: 44px; flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 28px; font-size: 14px; font-weight: 600; }
+.island { width: 100px; height: 28px; background: #000; border-radius: 20px; }
+.status .bat { display: inline-flex; gap: 5px; align-items: center; }
+.appbar { flex: none; display: flex; align-items: center; gap: 10px; padding: 4px 16px 12px; }
+.appbar h2 { font-size: 22px; font-weight: 800; margin: 0; flex: 1; min-width: 0; letter-spacing: -.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.icon-btn { width: 40px; height: 40px; border-radius: 13px; border: 0; background: var(--card); color: var(--fg); display: grid; place-items: center; cursor: pointer; box-shadow: var(--shadow); flex: none; }
+.icon-btn[hidden] { display: none; }
+.view { flex: 1; overflow-y: auto; overflow-x: hidden; padding: 0 16px 130px; scrollbar-width: none; }
+.view::-webkit-scrollbar { display: none; }
+
+.bottomnav { position: absolute; left: 0; right: 0; bottom: 0; height: 80px; background: color-mix(in srgb, var(--card) 94%, transparent); backdrop-filter: blur(10px); border-top: 1px solid var(--border); display: flex; justify-content: space-around; align-items: flex-start; padding: 8px 8px 0; z-index: 5; }
+.nav-i { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 11px; font-weight: 500; color: var(--muted-fg); flex: 1; }
+.nav-i .ic { padding: 8px; border-radius: 14px; display: grid; place-items: center; }
+.nav-i.accent .ic { background: var(--primary); color: var(--primary-fg); }
+.nav-i.accent { color: var(--primary); }
+
+/* photos */
+.ph { background: var(--tile); border-radius: 14px; display: grid; place-items: center; overflow: hidden; aspect-ratio: 1; max-width: 100%; }
+.ph img { width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; display: block; }
+
+/* list */
+.search { display: flex; align-items: center; gap: 8px; background: var(--card); border-radius: 14px; padding: 0 12px; height: 44px; box-shadow: var(--shadow); color: var(--muted-fg); }
+.search input { flex: 1; min-width: 0; border: 0; background: none; font: inherit; font-size: 15px; color: var(--fg); outline: none; }
+.profile { margin-top: 12px; background: var(--primary); color: var(--primary-fg); border-radius: 18px; padding: 14px 14px 14px 16px; display: flex; align-items: center; gap: 12px; position: relative; overflow: hidden; }
+.profile::after { content: ""; position: absolute; right: -40px; top: -50px; width: 140px; height: 140px; border-radius: 50%; background: color-mix(in srgb, var(--sky) 35%, transparent); }
+.profile .txt { flex: 1; min-width: 0; position: relative; z-index: 1; }
+.profile .lbl { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; opacity: .8; font-weight: 600; }
+.profile .val { font-size: 14px; font-weight: 700; margin-top: 2px; }
+.profile button { position: relative; z-index: 1; border: 0; background: var(--primary-fg); color: var(--primary); font-weight: 700; font-size: 13px; padding: 9px 12px; border-radius: 11px; cursor: pointer; flex: none; }
+.chips { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 12px -16px 0; padding: 0 16px 2px; }
+.chips::-webkit-scrollbar { display: none; }
+.chip { flex: none; border: 1px solid var(--border); background: var(--card); color: var(--fg); font-size: 13px; font-weight: 600; padding: 7px 12px; border-radius: 99px; cursor: pointer; white-space: nowrap; }
+.chip.on { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+.seg-row { display: flex; align-items: center; gap: 6px; margin-top: 10px; }
+.seg-row .seg { flex: 1; min-width: 0; margin-top: 0; }
+.seg { display: flex; background: var(--muted); border-radius: 12px; padding: 3px; gap: 2px; margin-top: 10px; }
+.seg button { flex: 1; border: 0; background: none; padding: 7px 4px; border-radius: 9px; font-size: 12.5px; font-weight: 600; color: var(--muted-fg); cursor: pointer; }
+.seg button.on { background: var(--card); color: var(--fg); box-shadow: var(--shadow); }
+.tag.t-type { background: color-mix(in srgb, var(--primary) 14%, var(--card)); color: var(--primary); }
+.listhead { display: flex; justify-content: space-between; align-items: center; margin: 16px 2px 10px; gap: 8px; }
+.listhead .n { font-size: 13px; color: var(--muted-fg); }
+.listhead .n b { color: var(--fg); }
+select { font-family: inherit; font-size: 13px; font-weight: 600; color: var(--fg); background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 6px 8px; }
+.cards { display: flex; flex-direction: column; gap: 10px; }
+.card { background: var(--card); border-radius: 18px; padding: 10px; box-shadow: var(--shadow); display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 12px; cursor: pointer; border: 1.5px solid transparent; }
+.card.sel { border-color: var(--primary); }
+.card.eb .brand { color: var(--primary); }
+.eb-link { display: flex; align-items: center; gap: 7px; width: 100%; margin: 0 0 10px; padding: 9px 12px; border: 1px dashed var(--border); border-radius: 12px; background: none; color: var(--muted-fg); font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; text-align: left; }
+.eb-link span { margin-left: auto; font-size: 16px; line-height: 1; }
+.c-body { min-width: 0; display: flex; flex-direction: column; gap: 5px; padding: 2px 2px 0 0; }
+.c-top { display: flex; justify-content: space-between; gap: 6px; align-items: flex-start; }
+.brand { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--muted-fg); }
+.model { font-size: 16px; font-weight: 800; letter-spacing: -.01em; line-height: 1.2; }
+.match { flex: none; font-size: 12px; font-weight: 800; padding: 3px 8px; border-radius: 99px; font-variant-numeric: tabular-nums; }
+.m-good { background: var(--good-bg); color: var(--good); }
+.m-mid { background: var(--warn-bg); color: var(--warn); }
+.m-low { background: var(--muted); color: var(--muted-fg); }
+.c-meta { display: flex; flex-wrap: wrap; gap: 4px; }
+.tag { font-size: 11px; font-weight: 600; background: var(--muted); color: var(--muted-fg); padding: 2px 7px; border-radius: 6px; white-space: nowrap; }
+.c-bottom { display: flex; justify-content: space-between; align-items: center; margin-top: auto; gap: 6px; }
+.price { font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.addbtn { border: 1.5px solid var(--primary); background: none; color: var(--primary); font-weight: 700; font-size: 12px; padding: 5px 10px; border-radius: 9px; cursor: pointer; }
+.addbtn.on { background: var(--primary); color: var(--primary-fg); }
+.bar5 { display: flex; gap: 3px; }
+.bar5 i { flex: 1; height: 6px; border-radius: 3px; background: var(--muted); }
+.bar5 i.f { background: var(--primary); }
+.empty { text-align: center; color: var(--muted-fg); padding: 30px 10px; font-size: 14px; }
+.cmpbar { position: absolute; left: 14px; right: 14px; bottom: 90px; z-index: 6; background: var(--fg); color: var(--bg); border-radius: 18px; padding: 8px 8px 8px 10px; display: flex; align-items: center; gap: 10px; box-shadow: 0 10px 30px -8px #0008; }
+.cmpbar .thumbs { display: flex; }
+.cmpbar .thumbs .ph { width: 36px; border-radius: 10px; border: 2px solid var(--fg); margin-left: -8px; }
+.cmpbar .thumbs .ph:first-child { margin-left: 0; }
+.cmpbar span { flex: 1; font-size: 13px; font-weight: 600; min-width: 0; }
+.cmpbar button { border: 0; background: var(--sky); color: hsl(213 54% 16%); font-weight: 800; font-size: 13px; padding: 10px 14px; border-radius: 12px; cursor: pointer; }
+.cmpbar button:disabled { opacity: .45; cursor: default; }
+
+/* detail */
+.hero { background: var(--card); border-radius: 22px; padding: 12px 12px 16px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 12px; }
+.hero .ph { border-radius: 16px; aspect-ratio: 4 / 3; }
+.hero .ph img { width: 86%; height: 86%; }
+.hero .head { padding: 0 4px; display: flex; flex-direction: column; gap: 8px; }
+.hero .model { font-size: 24px; }
+.row-sb { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.why { display: flex; flex-direction: column; gap: 7px; margin: 0; padding: 0; list-style: none; font-size: 13.5px; }
+.why li { display: flex; gap: 8px; align-items: flex-start; }
+.why .b { flex: none; width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: 800; margin-top: 1px; }
+.why .p { background: var(--good-bg); color: var(--good); }
+.why .m { background: var(--warn-bg); color: var(--warn); }
+.panel { background: var(--card); border-radius: 18px; padding: 14px; box-shadow: var(--shadow); margin-top: 10px; display: flex; flex-direction: column; gap: 10px; }
+.panel h3 { margin: 0; font-size: 15px; font-weight: 800; }
+.spec { display: grid; grid-template-columns: 104px 1fr 26px; gap: 8px; align-items: center; font-size: 13px; }
+.spec b { text-align: right; font-variant-numeric: tabular-nums; font-size: 12px; }
+.marks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0 12px; }
+.marks div { background: var(--muted); border-radius: 12px; padding: 8px 6px; text-align: center; }
+.marks b { display: block; font-size: 18px; font-variant-numeric: tabular-nums; }
+.marks small { font-size: 11px; color: var(--muted-fg); font-weight: 600; }
+.marks span { font-size: 11px; color: var(--muted-fg); }
+.parts { display: grid; gap: 7px; margin: 4px 0 12px; }
+.part { display: grid; grid-template-columns: 74px 1fr 28px; align-items: center; gap: 10px; font-size: 12.5px; }
+.part span:first-child { color: var(--muted-fg); }
+.part b { text-align: right; font-variant-numeric: tabular-nums; }
+.pbar { height: 6px; border-radius: 99px; background: var(--muted); overflow: hidden; }
+.pbar i { display: block; height: 100%; border-radius: inherit; background: var(--primary); }
+.gauge { display: grid; grid-template-columns: 112px 1fr auto; align-items: center; gap: 10px; font-size: 12.5px; padding: 5px 0; }
+.gauge > span:first-child { color: var(--muted-fg); }
+.gauge .track { position: relative; height: 6px; border-radius: 99px; background: linear-gradient(90deg, var(--sky), var(--primary)); opacity: .85; }
+.gauge .track i { position: absolute; top: 50%; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: var(--card); border: 2.5px solid #e5484d; }
+.gauge b { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.gauge small { display: block; color: var(--muted-fg); font-weight: 500; font-size: 10.5px; }
+.src { font-size: 11px; color: var(--muted-fg); margin-top: 8px; }
+.kv { display: grid; grid-template-columns: auto 1fr; gap: 7px 12px; font-size: 13px; margin: 0; }
+.kv dt { color: var(--muted-fg); }
+.kv dd { margin: 0; font-weight: 600; text-align: right; }
+.coach { display: flex; gap: 10px; align-items: flex-start; font-size: 13.5px; }
+.coach .av { flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--primary); color: var(--primary-fg); display: grid; place-items: center; font-weight: 800; font-size: 13px; }
+.link-row { display: flex; align-items: center; gap: 10px; padding: 10px; background: var(--muted); border-radius: 12px; font-size: 13.5px; font-weight: 600; }
+.link-row .ic { width: 30px; height: 30px; border-radius: 9px; background: var(--card); display: grid; place-items: center; color: var(--primary); flex: none; }
+.link-row small { display: block; font-weight: 500; color: var(--muted-fg); font-size: 11.5px; }
+.cta { display: flex; gap: 8px; margin-top: 12px; }
+.btn { flex: 1; border: 0; border-radius: 13px; padding: 13px; font-weight: 800; font-size: 14px; cursor: pointer; }
+.btn.pri { background: var(--primary); color: var(--primary-fg); }
+.btn.sec { background: var(--card); color: var(--fg); box-shadow: var(--shadow); }
+
+/* compare */
+.cmp-heads { display: grid; gap: 8px; }
+.cmp-h { background: var(--card); border-radius: 16px; padding: 6px 6px 10px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 3px; min-width: 0; position: relative; border-top: 4px solid var(--cc); }
+.cmp-h .ph { border-radius: 11px; margin-bottom: 4px; }
+.cmp-h .brand, .cmp-h .model { padding: 0 4px; }
+.cmp-h .model { font-size: 13.5px; }
+.cmp-h .x { position: absolute; top: 9px; right: 9px; width: 22px; height: 22px; border-radius: 50%; border: 0; background: var(--card); color: var(--muted-fg); cursor: pointer; font-size: 14px; line-height: 1; z-index: 1; box-shadow: var(--shadow); }
+.radar-wrap { background: var(--card); border-radius: 18px; box-shadow: var(--shadow); padding: 8px; margin-top: 10px; }
+.radar-wrap svg { width: 100%; height: auto; display: block; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 12px; justify-content: center; font-size: 12px; font-weight: 600; padding: 0 4px 6px; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+.verdict { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+.verdict div { background: var(--card); box-shadow: var(--shadow); border-radius: 14px; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; }
+.verdict span { color: var(--muted-fg); }
+.verdict b { text-align: right; }
+.ctable { background: var(--card); border-radius: 18px; box-shadow: var(--shadow); margin-top: 10px; overflow: hidden; }
+.ctable .tr { display: grid; gap: 6px; padding: 9px 12px; border-top: 1px solid var(--border); font-size: 12.5px; align-items: center; }
+.ctable .tr:first-child { border-top: 0; }
+.ctable .th { grid-column: 1 / -1; font-size: 11px; font-weight: 700; color: var(--muted-fg); text-transform: uppercase; letter-spacing: .06em; margin-bottom: -2px; }
+.ctable .td { font-weight: 600; min-width: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.ctable .td.best { color: var(--good); }
+.ctable .td.best::after { content: " ●"; font-size: 9px; vertical-align: 1px; }
+
+/* labels: French brand, vegan */
+.bd { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 6px; white-space: nowrap; }
+.bd.fr { background: var(--fr-bg); color: var(--fr-fg); }
+.bd.vg { background: var(--good-bg); color: var(--good); }
+.flag { display: inline-block; width: 13px; height: 9px; border-radius: 2px; background: linear-gradient(90deg, #0055a4 0 33.3%, #fff 33.3% 66.6%, #ef4135 66.6%); box-shadow: 0 0 0 .5px hsl(0 0% 0% / .25); flex: none; }
+.chip .flag { margin-right: 5px; vertical-align: -1px; }
+.chip svg { vertical-align: -1px; }
+/* score info */
+.info-btn { width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid currentColor; background: none; color: inherit; font: 800 11px/1 Georgia, 'Times New Roman', serif; font-style: italic; display: inline-grid; place-items: center; padding: 0; cursor: pointer; vertical-align: -3px; margin-left: 4px; opacity: .9; }
+.info-btn.ghost { color: var(--muted-fg); }
+.info-btn.mini { width: 15px; height: 15px; font-size: 9.5px; border-width: 1.3px; margin-left: 5px; vertical-align: -2px; opacity: .75; }
+.profile .info-btn { background: none; color: inherit; padding: 0; width: 17px; height: 17px; font-size: 10.5px; border-radius: 50%; vertical-align: -4px; }
+.score-wrap { display: inline-flex; align-items: center; gap: 2px; flex: none; }
+.ctable .th .info-btn { width: 16px; height: 16px; font-size: 10px; text-transform: none; }
+.info-lede { margin: 0; font-size: 14px; }
+.info-sub { margin: 0; font-size: 13px; color: var(--muted-fg); }
+.rules { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; background: var(--card); border-radius: 14px; box-shadow: var(--shadow); }
+.rules li { display: grid; grid-template-columns: 78px 1fr; gap: 8px; padding: 9px 12px; border-top: 1px solid var(--border); font-size: 13px; }
+.rules li:first-child { border-top: 0; }
+.rules li b small { display: block; font-weight: 600; font-size: 11px; color: var(--muted-fg); }
+.scale { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 12.5px; color: var(--muted-fg); }
+.scale span { display: inline-flex; align-items: center; gap: 6px; }
+.scale .match { font-style: normal; }
+/* quiz sheet */
+.scrim { position: absolute; inset: 0; background: #0007; z-index: 20; display: flex; align-items: flex-end; }
+.sheet { background: var(--bg); width: 100%; border-radius: 28px 28px 0 0; padding: 10px 16px 30px; display: flex; flex-direction: column; gap: 12px; animation: up .25s ease-out; max-height: 92%; overflow-y: auto; box-sizing: border-box; }
+.sheet > * { flex-shrink: 0; }
+@keyframes up { from { transform: translateY(40px); opacity: .5; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .sheet { animation: none; } }
+.grab { width: 40px; height: 5px; border-radius: 3px; background: var(--border); align-self: center; }
+.qprog { display: flex; gap: 4px; }
+.qprog i { flex: 1; height: 4px; border-radius: 2px; background: var(--border); }
+.qprog i.f { background: var(--primary); }
+.qn { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--primary); }
+.sheet h4 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -.01em; }
+.opts { display: flex; flex-direction: column; gap: 8px; }
+.opt { text-align: left; border: 1.5px solid var(--border); background: var(--card); color: var(--fg); border-radius: 14px; padding: 12px 14px; cursor: pointer; font-size: 15px; font-weight: 700; }
+.opt small { display: block; font-weight: 500; color: var(--muted-fg); font-size: 12.5px; margin-top: 1px; }
+.opt.on { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 8%, var(--card)); }
+.sheet .skip { align-self: center; border: 0; background: none; color: var(--muted-fg); font-weight: 600; font-size: 13px; cursor: pointer; }
+
+/* phone-sized viewer: the first app fills the screen */
+@media (max-width: 560px) {
+  .stage { padding: 0; gap: 0; }
+  .cap, .slot > span, .slot:not(:first-child) { display: none; }
+  .phones { gap: 0; }
+  .slot { width: 100%; }
+  .phone { width: 100%; padding: 0; border-radius: 0; background: none; box-shadow: none; }
+  .screen { border-radius: 0; height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); min-height: 560px; }
+  .status { display: none; }
+  .appbar { padding-top: 12px; }
+  .bottomnav { height: calc(80px + env(safe-area-inset-bottom, 0px)); padding-bottom: env(safe-area-inset-bottom, 0px); }
+}
+</style>
+</head>
+<body>
+
+
+<div class="stage">
+  <div class="cap"><b>Vertika · Chaussons</b><span>132 chaussons de 10 marques : EB, Scarpa, La Sportiva, Mad Rock, Decathlon, Ocun, Red Chili, Five Ten, Black Diamond et Boreal. « ≈ » = prix converti du dollar. Tout est cliquable.</span></div>
+  <div class="phones">
+    <div class="slot"><div class="phone"><div class="screen" data-app="list"></div></div><span>Explorer</span></div>
+    <div class="slot"><div class="phone"><div class="screen" data-app="detail"></div></div><span>Fiche chausson</span></div>
+    <div class="slot"><div class="phone"><div class="screen" data-app="compare"></div></div><span>Comparer</span></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  const BRANDS = { EB: 'EB', SC: 'Scarpa', LS: 'La Sportiva', MR: 'Mad Rock', DK: 'Simond', OC: 'Ocun', RC: 'Red Chili', FT: 'Five Ten', BD: 'Black Diamond', BO: 'Boreal' };
+  const BRAND_SUB = { DK: 'Decathlon' };
+  const LV = ['', 'Débutant', 'Intermédiaire', 'Confirmé', 'Expert'];
+  const SHAPE = ['Plat', 'Cambré', 'Agressif'];
+  const TYPE = { bloc: 'Bloc', voie: 'Voie', poly: 'Polyvalent', gv: 'Grande voie', spe: 'Usage spécial' };
+  const TER = { adh: 'Souple', grat: 'Rigide', mix: 'Mi-rigide' };
+  const TYPE_PHRASE = { bloc: 'le bloc', voie: 'la voie', poly: 'un peu de tout', gv: 'les grandes voies' };
+  const TER_PHRASE = { adh: 'pour l’adhérence et les volumes', grat: 'pour les grattons et la précision', mix: 'aussi bien en adhérence que sur grattons' };
+  // Style de prises déduit de la fiche : souple et sensible = adhérence/volumes ; rigide ou très asymétrique = grattons/précision
+  const styleOf = (lvl, stiff, asym, sens) => (stiff <= 2 && sens >= 4) ? 'adh' : ((stiff >= 4 && lvl >= 2) || (stiff >= 3 && asym >= 4)) ? 'grat' : 'mix';
+  // Sources: official sites (La Sportiva, Scarpa incl. their 0–5 use ratings, Mad Rock tech details), EB via Glisshop/Snowleader spec sheets, decathlon.fr. Nov 2026.
+  // id, brand, model, price €, level, type (bloc|voie|poly|gv|spe), (ancienne colonne terrain, non utilisée : le style de prises vient de styleOf), shape, downturn, stiffness, asymmetry, comfort, sensitivity, closure, rubber, volume
+  const RAW = [
+    ['eb-torch-lace','EB','Torch Lace',75.9,2,'voie','mix',0,2,3,2,4,3,'Lacets','Optima 4 mm','Standard'],
+    ['eb-mojo','EB','Mojo 3.0',79.9,1,'poly','mix',0,1,3,2,5,2,'Velcro','Optima 4 mm','Large'],
+    ['eb-nebula-s','EB','Nebula S',89.9,4,'bloc','mix',2,5,2,4,2,5,'Velcro','DS Max 4 mm','Fin'],
+    ['eb-electron','EB','Electron 3.0',94.9,2,'poly','mix',0,1,3,2,4,3,'Velcro','Gomme EB','Standard'],
+    ['eb-electron-lace','EB','Electron Lace',97.9,2,'poly','mix',0,2,3,2,5,3,'Lacets','Optimax 5 mm','Standard'],
+    ['eb-guardian','EB','Guardian 3.0',104.9,2,'poly','mix',1,3,3,4,4,3,'Velcro','Daytona 5 mm','Standard'],
+    ['eb-black-opium','EB','Black Opium 3.0',104.9,3,'poly','mix',1,3,3,4,3,4,'Velcro','Daytona','Standard'],
+    ['eb-django','EB','Django 3.0',109.9,3,'voie','out',1,3,5,5,3,2,'Velcro','Daytona 5 mm','Standard'],
+    ['eb-red','EB','Red',109.9,4,'voie','out',2,4,4,4,3,3,'Velcro','Daytona 5 mm','Standard'],
+    ['eb-strange','EB','Strange',109.9,4,'voie','out',2,4,4,4,3,3,'Lacets','Daytona 5 mm','Standard'],
+    ['eb-guardian-st','EB','Guardian ST',115.9,2,'bloc','in',1,3,2,3,4,4,'Velcro','DS Max','Standard'],
+    ['eb-nebula','EB','Nebula 3.0',119.9,4,'bloc','mix',2,5,1,4,2,5,'Velcro','Daytona 4 mm','Standard'],
+    ['eb-balboa','EB','Balboa',124.9,4,'poly','out',2,4,4,4,3,3,'Velcro','Daytona 4 mm','Standard'],
+    ['eb-jarvis-lace','EB','Jarvis Lace',124.9,3,'poly','mix',1,3,3,4,3,4,'Lacets','DS Max 4 mm','Standard'],
+    ['eb-jarvis','EB','Jarvis',134.9,3,'poly','mix',1,3,3,4,3,4,'Velcro','DS Max 4 mm','Standard'],
+    ['sc-reflex-vs','SC','Reflex VS',94.95,1,'poly','in',0,1,3,1,5,2,'Velcro','Vibram','Standard'],
+    ['sc-origin-vs','SC','Origin VS',124.95,1,'poly','in',0,1,2,1,5,3,'Velcro','Vibram','Standard + LV'],
+    ['sc-helix','SC','Helix',129.95,1,'gv','out',0,1,4,1,5,2,'Lacets','Vibram','Standard'],
+    ['sc-helix-v','SC','Helix V',139.95,1,'gv','mix',0,1,4,1,5,2,'Velcro','Vibram','Standard'],
+    ['sc-arpia-v','SC','Arpia V',144.95,2,'poly','mix',1,2,2,2,4,4,'Velcro','Vibram XS Grip2','Standard + LV'],
+    ['sc-force','SC','Force V',149.95,2,'gv','mix',0,1,4,2,5,2,'Velcro','Vibram XS Edge','Standard'],
+    ['sc-veloce-v','SC','Veloce V',149.95,2,'poly','in',1,2,1,2,5,5,'Velcro','Vibram XS Grip','Standard + LV'],
+    ['sc-veloce-l','SC','Veloce L',154.95,2,'poly','in',1,2,1,2,5,5,'Lacets','Vibram XS Grip','Standard'],
+    ['sc-instinct-s','SC','Instinct S',159.95,3,'bloc','mix',2,4,1,4,3,5,'Slipper','Vibram XS Grip2 3,5 mm','Standard'],
+    ['sc-vapor-v','SC','Vapor V',164.95,3,'voie','mix',1,3,3,3,3,4,'Velcro','Vibram XS Edge 3,5 mm','Standard + LV'],
+    ['sc-vapor-s','SC','Vapor S',164.95,3,'poly','mix',1,3,2,3,4,5,'Slipper','Vibram XS Grip2 3,5 mm','Standard'],
+    ['sc-vapor','SC','Vapor',169.95,3,'voie','out',1,2,4,3,3,3,'Lacets','Vibram XS Edge','Standard'],
+    ['sc-instinct','SC','Instinct',169.95,3,'voie','mix',2,3,3,4,3,4,'Lacets','Vibram XS Edge 3,5 mm','Standard'],
+    ['sc-drago','SC','Drago',174.95,4,'bloc','mix',2,4,1,3,2,5,'Velcro','Vibram XS Grip2','Standard + LV'],
+    ['sc-instinct-vs','SC','Instinct VS',179.95,4,'poly','mix',2,4,3,4,3,4,'Velcro','Vibram XS Edge 3,5 mm','Standard'],
+    ['sc-instinct-vsr','SC','Instinct VSR',179.95,4,'bloc','mix',2,4,2,3,3,5,'Velcro','Vibram XS Grip2 3,5 mm','Standard + LV'],
+    ['sc-drago-xt','SC','Drago XT',179.95,4,'bloc','mix',2,4,1,3,2,5,'Velcro','Vibram XS Grip2','Standard'],
+    ['sc-furia-air','SC','Furia Air',179.95,4,'bloc','mix',2,4,1,3,2,5,'Velcro','Vibram XS Grip2 3 mm','Standard'],
+    ['sc-mago','SC','Mago',179.95,4,'voie','out',2,4,3,4,2,4,'Velcro','Vibram XS Grip2','Standard'],
+    ['sc-booster','SC','Booster',184.95,4,'poly','mix',2,4,3,4,2,4,'Velcro','Vibram XS Grip2','Standard'],
+    ['sc-chimera','SC','Chimera',184.95,4,'poly','mix',2,4,1,4,2,5,'Velcro','Vibram XS Grip2 3,5 mm','Standard'],
+    ['sc-generator','SC','Generator',184.95,3,'gv','out',0,1,5,2,4,2,'Lacets','Vibram XS Edge 4 mm','Standard'],
+    ['sc-boostic','SC','Boostic',189.95,4,'voie','out',2,3,5,4,2,3,'Velcro','Vibram XS Edge 3,5 mm','Standard'],
+    ['sc-blackbird','SC','Blackbird',250,4,'poly','out',2,4,3,4,2,5,'Velcro','Vibram','Standard'],
+    ['ls-tarantula','LS','Tarantula',95,1,'poly','mix',0,1,3,1,5,2,'Velcro','FriXion Black 4 mm','Standard'],
+    ['ls-tarantulace','LS','Tarantulace',95,1,'poly','mix',0,1,3,1,5,2,'Lacets','FriXion','Standard'],
+    ['ls-cobra','LS','Cobra',100,3,'bloc','in',1,3,1,3,4,5,'Slipper','Vibram XS Grip2 3,5 mm','Standard'],
+    ['ls-tarantula-boulder','LS','Tarantula Boulder',100,1,'bloc','in',0,1,2,1,5,3,'Velcro','FriXion','Standard'],
+    ['ls-hyperez','LS','HyperEZ',120,1,'poly','in',0,1,2,1,5,3,'Velcro','FriXion White','Standard'],
+    ['ls-mythos','LS','Mythos',125,2,'poly','mix',0,1,3,2,5,3,'Lacets','Vibram XS Edge 4 mm','Standard'],
+    ['ls-cobra-499','LS','Cobra 4.99',130,4,'spe','in',1,3,1,3,4,5,'Slipper','Vibram XS Grip2 3,5 mm','Standard'],
+    ['ls-skwama-lite','LS','Skwama Lite',130,2,'poly','mix',1,2,2,3,4,4,'Velcro','FriXion Black 4 mm','Standard'],
+    ['ls-finale','LS','Finale',135,2,'voie','mix',0,1,4,2,4,2,'Lacets','Vibram XS Edge 5 mm','Standard'],
+    ['ls-kubo','LS','Kubo',140,2,'poly','in',1,2,3,2,4,3,'Velcro','Vibram XS Edge 4 mm','Standard'],
+    ['ls-mantra','LS','Mantra',145,3,'poly','in',1,3,1,3,4,5,'Velcro','Vibram XS Grip2 1,8 mm','Standard'],
+    ['ls-katana','LS','Katana',150,3,'poly','mix',1,3,4,4,3,3,'Velcro','Vibram XS Edge 4 mm','Standard'],
+    ['ls-miura','LS','Miura',150,3,'voie','out',1,3,5,4,2,2,'Lacets','Vibram XS Edge 4 mm','Standard'],
+    ['ls-miura-vs','LS','Miura VS',160,4,'voie','out',2,4,5,5,2,3,'Velcro','Vibram XS Edge 4 mm','Standard'],
+    ['ls-tx-setter','LS','TX Setter',160,2,'spe','in',0,1,3,1,5,2,'Lacets','Vibram Megagrip Elite','Standard'],
+    ['ls-skwama','LS','Skwama',160,4,'poly','mix',2,4,2,4,3,5,'Velcro','Vibram XS Grip2 3,5 mm','Standard'],
+    ['ls-futura','LS','Futura',165,4,'poly','mix',2,3,2,4,3,5,'Lacets','Vibram XS Grip2 3 mm','Standard'],
+    ['ls-solution','LS','Solution',165,4,'bloc','mix',2,5,3,5,2,4,'Velcro','Vibram XS Grip2 3,5 mm','Standard'],
+    ['ls-theory','LS','Theory',165,4,'bloc','in',2,5,1,4,2,5,'Velcro','Vibram XS Grip2 3,5 mm','Standard'],
+    ['ls-katana-laces','LS','Katana Laces',170,3,'poly','mix',1,3,4,4,3,3,'Lacets','Vibram XS Edge 4 mm','Standard'],
+    ['ls-mandala','LS','Mandala',170,4,'bloc','mix',2,4,1,4,3,5,'Velcro','Vibram XS Grip2 3 mm','Standard'],
+    ['ls-otaki','LS','Otaki',170,4,'poly','out',2,4,4,5,2,3,'Velcro','Vibram XS Edge 4 mm','Standard'],
+    ['ls-solution-comp','LS','Solution Comp',170,4,'bloc','in',2,5,2,4,2,5,'Velcro','Vibram XS Grip2 3,5 mm','Standard'],
+    ['ls-genius','LS','Genius',175,4,'poly','out',2,4,2,5,3,5,'Lacets','Vibram XS Grip2 3 mm','Standard'],
+    ['ls-tc-pro','LS','TC Pro',180,3,'gv','out',0,1,5,2,4,2,'Lacets','Vibram XS Edge 4 mm','Standard'],
+    ['ls-ondra-comp','LS','Ondra Comp',195,4,'bloc','in',2,5,1,4,2,5,'Velcro','Vibram','Standard'],
+    ['mr-rover','MR','Rover',89,1,'poly','mix',0,2,4,2,5,2,'Velcro','Science Friction 3','Standard'],
+    ['mr-phoenix','MR','Phoenix',99,1,'voie','mix',0,1,5,2,5,2,'Lacets','Science Friction 3','Standard'],
+    ['mr-remora','MR','Remora',129,2,'poly','mix',1,2,1,3,4,4,'Slipper','Science Friction 3','HV + LV'],
+    ['mr-talaria','MR','Talaria',139,3,'bloc','mix',1,3,3,3,3,4,'Slipper','Science Friction 3 · 1,8 mm','HV + LV'],
+    ['mr-shark-3','MR','Shark 3',159,3,'voie','mix',1,2,3,4,4,3,'Velcro','Science Friction 3','HV + LV'],
+    ['mr-drone-2','MR','Drone 2',169,4,'bloc','mix',2,4,3,4,3,4,'Velcro','Science Friction 3','HV + LV'],
+    ['mr-d2-one','MR','D2.ONE',169,3,'poly','mix',2,4,3,4,3,4,'Velcro','Science Friction 3 · 4,2 mm','HV + LV'],
+    ['mr-redline','MR','RedLine Strap',169,4,'bloc','mix',2,4,1,4,3,5,'Velcro','Science Friction 3','Standard'],
+    ['mr-villain','MR','Villain',169,4,'poly','mix',2,4,4,4,3,3,'Velcro','Science Friction 3','Standard'],
+    ['mr-drone-cs','MR','Drone CS',179,4,'bloc','in',2,5,1,4,2,5,'Velcro','Xtreme Friction','HV + LV'],
+    ['mr-remora-pro','MR','Remora Pro',179,4,'bloc','mix',2,4,1,3,3,5,'Velcro','Science Friction 3 · 3,8 mm','HV + LV'],
+    ['dk-first-klimb','DK','First Klimb',44.99,1,'poly','in',0,1,4,1,5,1,'Velcro','Gomme résinée','Standard'],
+    ['dk-klimb','DK','Klimb',64.99,1,'poly','mix',0,1,3,1,5,2,'Velcro','Vibram XS Grip 4 mm','Standard'],
+    ['dk-vertika','DK','Vertika',89.99,2,'poly','mix',1,2,3,3,4,3,'Velcro','Vibram XS Grip','Standard'],
+    ['dk-vertika-soft','DK','Vertika Soft',89.99,3,'bloc','in',1,3,2,3,4,4,'Velcro','Vibram XS Grip 4 mm','Standard'],
+    ['dk-edge-soft','DK','Edge Soft',109.99,4,'bloc','in',2,4,1,4,3,5,'Velcro','Vibram XS Grip','Standard'],
+    ['oc-striker-lu','OC','Striker LU',89.95,1,'poly','mix',0,1,3,2,5,2,'Lacets','CAT Rubber 1.1 · 4 mm','Standard'],
+    ['oc-striker-qc','OC','Striker QC',89.95,1,'poly','mix',0,1,3,2,5,2,'Velcro','CAT Rubber 1.1 · 4,5 mm','Standard'],
+    ['oc-advancer-qc','OC','Advancer QC',104.9,2,'voie','mix',0,2,4,2,4,2,'Velcro','CAT Rubber 1.5 · 4 mm','Standard'],
+    ['oc-jett-qc','OC','Jett QC',109.95,2,'poly','mix',1,2,4,3,4,3,'Velcro','CAT Rubber 1.5 · 4 mm','Standard'],
+    ['oc-jett-lu','OC','Jett LU',109.95,2,'voie','out',1,2,4,3,4,3,'Lacets','CAT Rubber 1.5 · 4 mm','Standard'],
+    ['oc-jett-s','OC','Jett S',109.95,2,'bloc','mix',1,3,4,3,4,3,'Velcro','CAT Rubber 1.5 · 4 mm','Standard'],
+    ['oc-pearl','OC','Pearl',119.95,3,'voie','out',1,3,4,3,3,3,'Lacets','CAT Rubber 1.5 · 4 mm','Fin'],
+    ['oc-havoc','OC','Havoc',129.95,3,'poly','mix',1,3,2,3,3,4,'Velcro','CAT Rubber 1.5 · 4 mm','Standard'],
+    ['oc-iris','OC','Iris',129.95,3,'poly','mix',1,3,2,3,3,4,'Velcro','CAT Rubber 1.5 · 4 mm','Fin'],
+    ['oc-bullit','OC','Bullit',139.95,4,'bloc','mix',2,5,1,4,2,5,'Velcro','CAT Rubber 1.5 · 4 mm','Standard'],
+    ['oc-ozone','OC','Ozone',149.95,4,'poly','mix',2,4,3,5,2,4,'Velcro','Vibram XS Grip 4 mm','Fin'],
+    ['oc-ozone-hv','OC','Ozone HV',149.95,4,'poly','mix',2,4,3,5,2,4,'Velcro','Vibram XS Grip 4 mm','Large'],
+    ['oc-fury','OC','Fury',159.95,4,'bloc','mix',2,5,1,5,2,5,'Velcro','CAT Rubber 1.5 · 4 mm','Fin'],
+    ['oc-diamond-s','OC','Diamond S',169.95,4,'poly','mix',1,3,3,4,3,4,'Velcro','CAT Rubber 1.5 · 4 mm','Fin'],
+    ['oc-sigma','OC','Sigma',169.95,4,'voie','out',2,4,4,5,2,3,'Lacets','Vibram 4 mm','Standard'],
+    ['rc-session','RC','Session',89.95,1,'poly','mix',0,1,5,1,5,1,'Velcro','RX3 4,5 mm','Large'],
+    ['rc-circuit','RC','Circuit II',89.95,1,'poly','mix',0,1,3,1,5,2,'Velcro','RX','Standard'],
+    ['rc-sausalito','RC','Sausalito IV',99.95,1,'gv','out',0,1,5,1,5,1,'Lacets','RX','Large'],
+    ['rc-ventic-air','RC','Ventic Air',99.95,1,'voie','mix',0,1,2,1,5,3,'Velcro','RX 4,5 mm','Large'],
+    ['rc-ventic-air-lace','RC','Ventic Air Lace',99.95,2,'voie','mix',0,1,2,1,5,3,'Lacets','RX2','Standard'],
+    ['rc-charger','RC','Charger II',109.95,2,'voie','mix',1,2,3,1,4,3,'Velcro','RX 2 mm','Standard'],
+    ['rc-spirit','RC','Spirit IV',114.95,2,'poly','mix',0,1,3,1,4,3,'Velcro','RX','Standard'],
+    ['rc-fusion','RC','Fusion II',129.95,3,'voie','mix',0,1,2,1,4,4,'Velcro','RX','Large'],
+    ['rc-clue','RC','Clue',139.95,3,'poly','mix',2,4,3,3,3,4,'Velcro','Vibram XS Grip','Standard'],
+    ['rc-voltage-iii','RC','Voltage III',149.95,4,'voie','mix',2,5,3,5,2,4,'Velcro','Vibram XS Grip 4 mm','Large'],
+    ['rc-voltage-lace','RC','Voltage Lace',149.95,4,'poly','mix',2,5,3,5,2,4,'Lacets','Vibram XS Grip','Large'],
+    ['rc-voltage-x','RC','Voltage X',154.95,4,'poly','mix',2,5,2,5,2,5,'Velcro','Vibram XS Grip 4 mm','Large'],
+    ['ft-kirigami','FT','Kirigami',99.95,1,'poly','mix',0,1,3,1,5,2,'Velcro','Stealth C4','Standard'],
+    ['ft-niad-moccasym','FT','NIAD Moccasym',149.95,2,'poly','mix',0,1,1,1,4,5,'Slipper','Stealth C4','Fin'],
+    ['ft-niad-lace','FT','NIAD Lace',149.95,3,'voie','mix',1,2,3,3,3,3,'Lacets','Stealth C4','Standard'],
+    ['ft-niad-vcs','FT','NIAD VCS',149.95,3,'poly','mix',1,2,3,3,3,3,'Velcro','Stealth C4','Standard'],
+    ['ft-hiangle','FT','Hiangle',179.95,4,'bloc','mix',2,5,2,5,2,5,'Velcro','Stealth C4 4,2 mm','Standard'],
+    ['ft-hiangle-pro','FT','Hiangle Pro',199.95,4,'bloc','mix',2,5,2,4,2,5,'Velcro','Stealth C4 4,2 mm','Standard'],
+    ['bd-momentum','BD','Momentum',94.9,1,'poly','mix',0,1,3,1,5,2,'Velcro','Gomme BD moulée','Standard'],
+    ['bd-momentum-lace','BD','Momentum Lace',94.9,1,'voie','mix',0,1,3,1,5,2,'Lacets','Gomme BD moulée','Standard'],
+    ['bd-method-s','BD','Method S',139.9,4,'bloc','mix',2,4,1,4,3,5,'Velcro','Gomme BD moulée','Standard'],
+    ['bd-method','BD','Method',149.9,3,'voie','out',1,3,4,3,4,3,'Velcro','Gomme BD moulée','Standard'],
+    ['bd-aspect','BD','Aspect',149.9,2,'gv','out',0,1,4,2,4,2,'Lacets','Gomme BD moulée','Standard'],
+    ['bd-aspect-pro','BD','Aspect Pro',189.9,3,'gv','out',1,2,5,2,4,2,'Lacets','Gomme BD moulée','Standard'],
+    ['bo-alpha','BO','Alpha',94.95,1,'poly','mix',0,1,3,2,5,2,'Velcro','Zenith Quattro 2.0 · 4 mm','Large'],
+    ['bo-beta','BO','Beta 2.0',99.95,1,'poly','mix',0,1,3,2,5,2,'Velcro','Zenith Quattro 4 mm','Standard'],
+    ['bo-beta-eco','BO','Beta Eco 2.0',99.95,1,'poly','mix',0,1,3,2,5,2,'Velcro','Zenith Quattro','Standard'],
+    ['bo-joker','BO','Joker',109.95,2,'poly','mix',0,1,3,2,4,3,'Velcro','Zenith Quattro 4 mm','Large'],
+    ['bo-nodab','BO','Nodab V7',109.95,2,'poly','mix',0,1,3,2,4,3,'Velcro','Zenith Pro 2.0','Standard'],
+    ['bo-silex','BO','Silex',119.95,2,'voie','mix',0,1,5,2,4,2,'Velcro','Zenith Quattro 4,5 mm','Large'],
+    ['bo-ninja','BO','Ninja',119.95,4,'bloc','in',2,5,1,5,2,5,'Slipper','Zenith Ultra 4 mm','Standard'],
+    ['bo-crux','BO','Crux',144.95,3,'poly','mix',1,3,2,3,3,4,'Velcro','Zenith Pro 4,5 mm','Standard'],
+    ['bo-indo','BO','Indo',144.95,3,'poly','mix',1,3,2,3,3,4,'Velcro','Zenith Ultra 2.0 · 4 mm','Standard'],
+    ['bo-mutant','BO','Mutant 3.0',149.95,4,'poly','mix',2,5,3,5,2,4,'Velcro','Zenith Ultra 4 mm','Standard'],
+    ['bo-satori','BO','Satori',159.95,4,'bloc','mix',2,5,1,5,2,5,'Velcro','Zenith Ultra 2.0 · 4 mm','Standard'],
+    ['bo-synergy','BO','Synergy 2.0',169.95,4,'poly','mix',2,5,2,5,2,5,'Velcro','Zenith Ultra 4 mm','Standard']
+  ];
+  const NOTE = { 'bd-aspect-pro': 'Chausson montant, fissure, dalle et alpinisme', 'bd-aspect': 'Cuir, fissure et escalade trad', 'ft-niad-moccasym': 'Ballerine sans fermeture, en cuir', 'bo-ninja': 'Ballerine souple pour le bloc en salle', 'rc-sausalito': 'Cuir, confort longue durée en montagne', 'oc-ozone-hv': 'Version volume large de l’Ozone', 'ls-cobra-499': 'Chausson de vitesse (compétition)', 'ls-tx-setter': 'Conçu pour les ouvreurs en salle', 'ls-tc-pro': 'Chausson montant, fissure et grandes voies en montagne', 'sc-generator': 'Fissure et escalade trad', 'eb-black-opium': 'Modèle femme', 'eb-nebula-s': 'Modèle femme, petites pointures', 'ls-hyperez': 'Pensé pour supprimer les douleurs des débutants', 'mr-drone-cs': 'Série compétition', 'ls-solution-comp': 'Pensé pour la compétition en salle', 'ls-ondra-comp': 'Développé avec Adam Ondra', 'eb-balboa': 'Développé avec Seb Bouin', 'mr-villain': 'Développé avec Matt Fultz' };
+  // Vegan = stated by the brand (Mad Rock, La Sportiva) or the retailer spec sheet (EB on Glisshop). French = French brand.
+  const VEGAN = new Set(['eb-guardian', 'eb-nebula', 'eb-black-opium', 'eb-django', 'eb-electron', 'eb-jarvis', 'eb-jarvis-lace', 'eb-mojo', 'ls-hyperez', 'ls-skwama-lite', 'ls-tx-setter', 'mr-drone-cs', 'mr-drone-2', 'mr-rover', 'mr-shark-3', 'mr-redline', 'mr-remora', 'mr-villain', 'mr-talaria', 'mr-d2-one', 'rc-spirit', 'rc-ventic-air', 'rc-ventic-air-lace', 'bo-nodab']);
+  /*TECH-START*/const TECH = {"eb-balboa":{"sizes":"35 à 46","w":390,"wref":"taille 40","rub":"DS Max","sole":4,"upper":"Microfibre Evo","asym10":8,"grif10":8,"conf10":6,"flex":0.95,"mid":"Oui, en fer à cheval","shore":70,"abr":220,"src":"fiche officielle EB (eb-escalade.com)"},"eb-black-opium":{"sizes":"35 à 41","w":370,"wref":"taille 38","rub":"DS Max","sole":4,"upper":"Microfibre Evo","asym10":9,"grif10":6,"conf10":10,"flex":1.0,"mid":"Oui","shore":70,"abr":220,"src":"fiche officielle EB (eb-escalade.com)"},"eb-django":{"sizes":"35 à 46","w":430,"wref":"taille 40","rub":"Daytona","sole":5,"upper":"Microfibre Dynamic","asym10":9,"grif10":6,"conf10":8,"flex":1.55,"mid":"Oui","shore":80,"abr":240,"src":"fiche officielle EB (eb-escalade.com)"},"eb-electron":{"sizes":"35 à 48","w":400,"wref":"taille 40","rub":"Optimax","sole":5,"upper":"Microfibre Evo","asym10":4,"grif10":2,"conf10":10,"flex":0.95,"mid":"Complet","shore":75,"abr":220,"src":"fiche officielle EB (eb-escalade.com)"},"eb-electron-lace":{"sizes":"35 à 48","w":400,"wref":"taille 40","rub":"Optimax","sole":5,"upper":"Microfibre Evo","asym10":4,"grif10":2,"conf10":10,"flex":1.3,"mid":"Complet","shore":75,"abr":220,"src":"fiche officielle EB (eb-escalade.com)"},"eb-guardian":{"sizes":"35 à 46","w":430,"wref":"taille 40","rub":"Daytona","sole":5,"upper":"Microfibre Dynamic","asym10":9,"grif10":6,"conf10":9,"flex":1.15,"mid":"Oui","shore":80,"abr":240,"src":"fiche officielle EB (eb-escalade.com)"},"eb-guardian-st":{"sizes":"35 à 46","w":430,"wref":"taille 40","rub":"DS Max","sole":4,"upper":"Microfibre Evo","asym10":9,"grif10":6,"conf10":8,"flex":0.9,"mid":"Micro-perforé","shore":70,"abr":220,"use":[["Bloc",8],["Couenne",9],["Salle",10],["Vitesse",9]],"src":"fiche officielle EB (eb-escalade.com)"},"eb-jarvis-lace":{"sizes":"35 à 46","w":420,"wref":"taille 40","rub":"DS Max","sole":4,"upper":"Microfibre Evo","asym10":9,"grif10":6,"conf10":9,"flex":1.2,"mid":"Complet","shore":70,"abr":220,"src":"fiche officielle EB (eb-escalade.com)"},"eb-jarvis":{"sizes":"35 à 46","w":420,"wref":"taille 40","rub":"DS Max","sole":4,"upper":"Microfibre Evo","asym10":8,"grif10":8,"conf10":8,"flex":1.0,"mid":"Complet","shore":70,"abr":220,"src":"fiche officielle EB (eb-escalade.com)"},"eb-mojo":{"sizes":"35 à 48","w":405,"wref":"taille 40","rub":"Optima","sole":4,"upper":"Microfibre Dynamic","asym10":3,"grif10":2,"conf10":10,"flex":1.2,"mid":"Complet","shore":65,"abr":120,"src":"fiche officielle EB (eb-escalade.com)"},"eb-nebula":{"sizes":"35 à 46","w":430,"wref":"taille 40","rub":"DS Max","sole":4,"upper":"Microfibre Evo","asym10":9,"grif10":6,"conf10":7,"flex":0.6,"mid":"Aucun","shore":70,"abr":220,"use":[["Bloc",10],["Couenne",7],["Grande voie",3],["Vitesse",8]],"src":"fiche officielle EB (eb-escalade.com)"},"eb-nebula-s":{"sizes":"33 à 38","rub":"DS Max","sole":4,"upper":"Microfibre Evo","asym10":9,"grif10":6,"conf10":7,"flex":0.6,"mid":"Aucun","shore":70,"abr":220,"use":[["Bloc",10],["Couenne",7],["Grande voie",3],["Vitesse",8]],"src":"fiche officielle EB (eb-escalade.com)"},"eb-red":{"sizes":"38 à 46","w":420,"wref":"taille 40","rub":"Daytona","sole":5,"upper":"Microfibre Evo","asym10":9,"grif10":6,"conf10":8,"flex":1.2,"mid":"Oui","shore":80,"abr":240,"src":"fiche officielle EB (eb-escalade.com)"},"eb-strange":{"sizes":"35 à 45","w":460,"wref":"taille 40","rub":"Daytona","sole":5,"upper":"Microfibre Evo","asym10":9,"grif10":6,"conf10":10,"flex":1.6,"mid":"Aucun","shore":80,"abr":240,"src":"fiche officielle EB (eb-escalade.com)"},"eb-torch-lace":{"sizes":"35 à 48","w":460,"wref":"taille 40","rub":"Optima","sole":4,"upper":"Microfibre Dynamic","asym10":3,"grif10":2,"conf10":10,"flex":1.35,"mid":"Oui","shore":65,"abr":120,"src":"fiche officielle EB (eb-escalade.com)"},"sc-arpia-v":{"rub":"Vibram XS Grip 2, pleine longueur","mid":"Dynamic Flexan 1,4 mm pleine longueur","sole":3.5,"hard":"Souple","heel":"Légère à moyenne","w":500,"wref":"taille moyenne","src":"fiche officielle Scarpa (scarpa.com) et fiche Bergfreunde (bergfreunde.eu)"},"sc-blackbird":{"w":470,"wref":"taille 41","mid":"Carbone","rub":"Vibram XS Edge + XS Grip","hard":"Mi-rigide","heel":"Forte","src":"fiche officielle Scarpa (scarpa.com) et fiche Bergfreunde (bergfreunde.eu)"},"sc-booster":{"w":490,"wref":"taille 41","rub":"Vibram XS Grip 2 (1/3 de la longueur)","sole":3.5,"mid":"Flexan minimaliste 1 mm","src":"fiche officielle Scarpa (scarpa.com)"},"sc-boostic":{"w":470,"wref":"taille 41","mid":"Flexan minimal 1 mm","rub":"Vibram XS Edge","sole":4.0,"hard":"Rigide","heel":"Forte","src":"fiche officielle Scarpa (scarpa.com) et fiche Bergfreunde (bergfreunde.eu)"},"sc-chimera":{"rub":"Vibram XS Grip 2","sole":3.5,"hard":"Souple","heel":"Forte","w":450,"wref":"UK 7,5","src":"fiche officielle Scarpa (scarpa.com) et fiche Bergfreunde (bergfreunde.eu)"},"sc-drago":{"w":400,"wref":"taille 40","rub":"Vibram XS Grip 2 (1/3 de la longueur)","sole":3.5,"mid":"Minimal Flexan 1 mm","hard":"Souple","heel":"Forte","src":"fiche officielle Scarpa (scarpa.com) et fiche Bergfreunde (bergfreunde.eu)"},"sc-drago-xt":{"w":420,"wref":"taille 41","rub":"Vibram XS Grip 2 (1/3 de la longueur)","sole":3.5,"mid":"Flexan 1 mm","hard":"Souple","heel":"Forte","src":"fiche officielle Scarpa (scarpa.com) et fiche Bergfreunde (bergfreunde.eu)"},"sc-furia-air":{"w":300,"wref":"taille 40","rub":"Vibram XS Grip 2 (1/3 de la longueur)","sole":3,"mid":"Insert thermoplastique minimal","hard":"Souple","heel":"Légère à moyenne","src":"fiche officielle Scarpa (scarpa.com) et fiche Bergfreunde (bergfreunde.eu)"},"sc-generator":{"rub":"Vibram XS Edge, pleine longueur","sole":4,"hard":"Mi-rigide","heel":"Légère à moyenne","w":620,"wref":"UK 6,5","src":"fiche officielle Scarpa (scarpa.com) et fiche Bergfreunde (bergfreunde.eu)"},"sc-instinct":{"w":450,"wref":"taille 40","rub":"Vibram XS Edge (2/3 de la longueur)","sole":3.5,"mid":"Flexan 1 mm demi-longueur","hard":"Mi-rigide","heel":"Légère à moyenne","src":"fiche officielle Scarpa (scarpa.com) et fiche Bergfreunde (bergfreunde.eu)"},"sc-instinct-s":{"w":480,"wref":"taille 41","rub":"Vibram XS Grip 2 (3/4 de la longueur)","sole":3.5,"mid":"Flexan 1 mm demi-longueur","heel":"Légère à moyenne","src":"fiche officielle Scarpa (scarpa.com) et fiche Bergfreunde (bergfreunde.eu)"},"sc-instinct-vs":{"w":460,"wref":"taille 40","rub":"Vibram XS Edge (1/2 longueur)","sole":3.5,"mid":"Flexan 1 mm demi-longueur","hard":"Rigide","heel":"Forte","src":"fiche officielle Scarpa (scarpa.com) et fiche Bergfreunde (bergfreunde.eu)"},"sc-instinct-vsr":{"w":460,"wref":"taille 40","rub":"Vibram XS Grip 2 (1/2 longueur)","sole":3.5,"mid":"Flexan 1 mm demi-longueur","hard":"Souple","heel":"Forte","src":"fiche officielle Scarpa (scarpa.com) et fiche Bergfreunde (bergfreunde.eu)"},"sc-mago":{"w":420,"wref":"taille 41","rub":"Vibram XS Grip 2 (1/3 de la longueur)","sole":3.5,"hard":"Mi-rigide","heel":"Légère à moyenne","src":"fiche officielle Scarpa (scarpa.com) et fiche Bergfreunde (bergfreunde.eu)"},"sc-vapor":{"w":490,"wref":"taille 41","rub":"Vibram XS Edge (2/3 de la longueur)","mid":"Talyn 1 mm pleine longueur","sole":3.5,"hard":"Rigide","heel":"Légère à moyenne","src":"fiche officielle Scarpa (scarpa.com) et fiche Bergfreunde (bergfreunde.eu)"},"sc-vapor-s":{"w":470,"wref":"taille 41","rub":"Vibram XS Grip 2","sole":3.5,"mid":"Talyn 1 mm pleine longueur","heel":"Légère à moyenne","src":"fiche officielle Scarpa (scarpa.com) et fiche Bergfreunde (bergfreunde.eu)"},"sc-vapor-v":{"w":480,"wref":"taille 41","rub":"Vibram XS Edge (2/3 de la longueur)","sole":3.5,"mid":"Dynamic Flexan pleine longueur","hard":"Mi-rigide","heel":"Légère à moyenne","src":"fiche officielle Scarpa (scarpa.com) et fiche Bergfreunde (bergfreunde.eu)"},"sc-veloce-l":{"rub":"S72 (demi-semelle)","sole":4,"src":"fiche officielle Scarpa (scarpa.com)"},"sc-veloce-v":{"w":450,"wref":"taille 41","sole":3.5,"hard":"Souple","heel":"Légère à moyenne","src":"fiche officielle Scarpa (scarpa.com) et fiche Bergfreunde (bergfreunde.eu)"},"ls-cobra-499":{"rub":"Vibram XS Grip 2","sole":3.5,"mid":"LaSpoFlex 0,8 mm à l’avant","upper":"Microfibre","hard":"Souple","heel":"Légère à moyenne","w":340,"wref":"taille moyenne","src":"fiche officielle La Sportiva (lasportiva.com) et fiche Bergfreunde (bergfreunde.eu)"},"ls-cobra":{"rub":"Vibram XS Grip 2","sole":3.5,"mid":"LaSpoFlex 0,8 mm à l’avant","upper":"Cuir velours","hard":"Souple","heel":"Légère à moyenne","w":420,"wref":"UK 6","src":"fiche officielle La Sportiva (lasportiva.com) et fiche Bergfreunde (bergfreunde.eu)"},"ls-futura":{"rub":"Vibram XS Grip 2","sole":3,"mid":"Support Hytrel + P3","upper":"Cuir velours et microfibre","hard":"Souple","heel":"Forte","w":430,"wref":"taille moyenne","src":"fiche officielle La Sportiva (lasportiva.com) et fiche Bergfreunde (bergfreunde.eu)"},"ls-genius":{"rub":"Vibram XS Grip 2","sole":3,"mid":"Support Hytrel + P3","upper":"Cuir velours et microfibre","heel":"Forte","src":"fiche officielle La Sportiva (lasportiva.com) et fiche Bergfreunde (bergfreunde.eu)"},"ls-hyperez":{"rub":"FriXion White, épaisseurs différenciées","mid":"EVA SenseGrip","upper":"Microfibre et mesh","heel":"Aucune","w":640,"wref":"taille moyenne","src":"fiche officielle La Sportiva (lasportiva.com) et fiche Bergfreunde (bergfreunde.eu)"},"ls-katana":{"rub":"Vibram XS Edge","sole":4,"mid":"LaSpoFlex 1,1 mm complet + P3","upper":"Cuir velours et microfibre","hard":"Mi-rigide","heel":"Légère à moyenne","w":470,"wref":"taille moyenne","src":"fiche officielle La Sportiva (lasportiva.com) et fiche Bergfreunde (bergfreunde.eu)"},"ls-katana-laces":{"rub":"Vibram XS Edge","sole":4,"mid":"LaSpoFlex 1,1 mm complet + P3","upper":"Cuir velours et microfibre","hard":"Mi-rigide","heel":"Forte","w":500,"wref":"taille moyenne","src":"fiche officielle La Sportiva (lasportiva.com) et fiche Bergfreunde (bergfreunde.eu)"},"ls-kubo":{"rub":"Vibram XS Edge","sole":4,"mid":"P3","upper":"Microfibre non doublée","hard":"Mi-rigide","heel":"Légère à moyenne","w":452,"wref":"UK 7,5","src":"fiche officielle La Sportiva (lasportiva.com) et fiche Bergfreunde (bergfreunde.eu)"},"ls-mandala":{"rub":"Vibram XS Grip 2","sole":3,"mid":"Support Hytrel + P3","upper":"Cuir velours et microfibre","hard":"Souple","heel":"Légère à moyenne","src":"fiche officielle La Sportiva (lasportiva.com) et fiche Bergfreunde (bergfreunde.eu)"},"ls-mantra":{"rub":"Vibram XS Grip 2","sole":1.8,"mid":"Aucun (P3)","upper":"Cuir velours et microfibre","hard":"Souple","heel":"Légère à moyenne","w":300,"wref":"taille moyenne","src":"fiche officielle La Sportiva (lasportiva.com) et fiche Bergfreunde (bergfreunde.eu)"},"ls-miura":{"rub":"Vibram XS Edge","sole":4,"mid":"LaSpoFlex 1,1 mm à l’avant","upper":"Cuir velours","hard":"Mi-rigide","heel":"Forte","w":490,"wref":"taille moyenne","src":"fiche officielle La Sportiva (lasportiva.com) et fiche Bergfreunde (bergfreunde.eu)"},"ls-miura-vs":{"rub":"Vibram XS Edge","sole":4,"mid":"LaSpoFlex 1,1 mm à l’avant + P3","upper":"Cuir velours","hard":"Mi-rigide","heel":"Légère à moyenne","w":470,"wref":"taille moyenne","src":"fiche officielle La Sportiva (lasportiva.com) et fiche Bergfreunde (bergfreunde.eu)"},"ls-mythos":{"rub":"Vibram XS Edge","sole":4,"mid":"LaSpoFlex 1,1 mm","upper":"Cuir velours","hard":"Souple","heel":"Aucune","w":450,"wref":"UK 6","src":"fiche officielle La Sportiva (lasportiva.com) et fiche Bergfreunde (bergfreunde.eu)"},"ls-otaki":{"rub":"Vibram XS Edge","sole":4,"mid":"LaSpoFlex 1,1 mm complet + P3","upper":"Microfibre et cuir velours","hard":"Mi-rigide","heel":"Légère à moyenne","w":470,"wref":"taille moyenne","src":"fiche officielle La Sportiva (lasportiva.com) et fiche Bergfreunde (bergfreunde.eu)"},"ls-skwama":{"rub":"Vibram XS Grip 2","sole":3.5,"mid":"LaSpoFlex 0,8 mm complet + P3","upper":"Microfibre et cuir velours","hard":"Souple","heel":"Forte","w":480,"wref":"taille moyenne","src":"fiche officielle La Sportiva (lasportiva.com) et fiche Bergfreunde (bergfreunde.eu)"},"ls-skwama-lite":{"rub":"FriXion Black","sole":4,"mid":"LaSpoFlex 1,1 mm + P3","upper":"Microfibre non doublée","w":410,"wref":"taille moyenne","src":"fiche officielle La Sportiva (lasportiva.com) et fiche Bergfreunde (bergfreunde.eu)"},"ls-solution-comp":{"rub":"Vibram XS Grip 2","sole":3.5,"mid":"Support Hytrel + P3","upper":"Cuir velours et microfibre","hard":"Souple","heel":"Légère à moyenne","w":420,"wref":"taille moyenne","src":"fiche officielle La Sportiva (lasportiva.com) et fiche Bergfreunde (bergfreunde.eu)"},"ls-solution":{"rub":"Vibram XS Grip 2","sole":3.5,"mid":"Support Hytrel + P3","upper":"Cuir velours et microfibre","hard":"Souple","heel":"Forte","w":510,"wref":"taille moyenne","src":"fiche officielle La Sportiva (lasportiva.com) et fiche Bergfreunde (bergfreunde.eu)"},"ls-tc-pro":{"rub":"Vibram XS Edge","sole":4,"mid":"LaSpoFlex 1,1 mm complet + P3","upper":"Cuir velours","hard":"Mi-rigide","heel":"Légère à moyenne","w":530,"wref":"UK 6","src":"fiche officielle La Sportiva (lasportiva.com) et fiche Bergfreunde (bergfreunde.eu)"},"ls-theory":{"rub":"Vibram XS Grip 2","sole":3.5,"mid":"Aucun (P3)","upper":"Microfibre et cuir velours","hard":"Souple","heel":"Forte","w":400,"wref":"taille moyenne","src":"fiche officielle La Sportiva (lasportiva.com) et fiche Bergfreunde (bergfreunde.eu)"},"ls-tx-setter":{"rub":"Vibram Megagrip Elite, épaisseurs différenciées","mid":"EVA moulée","upper":"Mesh haute ténacité","w":560,"wref":"taille moyenne","src":"fiche officielle La Sportiva (lasportiva.com) et fiche Bergfreunde (bergfreunde.eu)"},"mr-drone-2":{"hard":"Moyenne","mid":"Polycarbonate 1,8 mm","rub":"Science Friction 3.0","heel":"Forte","src":"fiche officielle Mad Rock (madrock.com) et fiche Bergfreunde (bergfreunde.eu)"},"mr-drone-cs":{"hard":"Souple","mid":"Polycarbonate 1,8 mm","rub":"Xtreme Friction","heel":"Forte","src":"fiche officielle Mad Rock (madrock.com) et fiche Bergfreunde (bergfreunde.eu)"},"mr-phoenix":{"hard":"Rigide","mid":"Polyester 1,8 mm","rub":"Science Friction 3.0","src":"fiche officielle Mad Rock (madrock.com)"},"mr-remora":{"hard":"Souple","mid":"Aucun","rub":"Science Friction 3.0","heel":"Forte","src":"fiche officielle Mad Rock (madrock.com) et fiche Bergfreunde (bergfreunde.eu)"},"mr-shark-3":{"hard":"Hybride","mid":"Polycarbonate 1,8 mm","rub":"Science Friction 3.0 + Xtreme Friction","heel":"Forte","src":"fiche officielle Mad Rock (madrock.com) et fiche Bergfreunde (bergfreunde.eu)"},"mr-talaria":{"hard":"Moyenne","mid":"Polycarbonate 1,8 mm","rub":"Science Friction 3.0","src":"fiche officielle Mad Rock (madrock.com)"},"mr-villain":{"mid":"Polycarbonate","src":"fiche officielle Mad Rock (madrock.com)"},"bd-momentum-lace":{"w":557,"sizes":"EU 37,5 à 47","mid":"TPU","rub":"Gomme BD moulée","hard":"Mi-rigide","src":"fiche officielle Black Diamond (blackdiamondequipment.com)"},"bd-method":{"w":460,"sizes":"US 5 à 13","mid":"TPU","rub":"Gomme BD moulée","hard":"Rigide","upper":"Microfibre","src":"fiche officielle Black Diamond (blackdiamondequipment.com)"},"bd-method-s":{"w":460,"sizes":"US 6,5 à 13","mid":"TPU souple","rub":"Gomme BD moulée","hard":"Souple","upper":"Maille tricotée","src":"fiche officielle Black Diamond (blackdiamondequipment.com)"},"bd-aspect":{"w":530,"sizes":"US 7 à 13,5","mid":"TPU, flex moyen","rub":"Gomme BD moulée","hard":"Mi-rigide","upper":"Cuir","src":"fiche officielle Black Diamond (blackdiamondequipment.com)"},"bd-aspect-pro":{"w":626,"sizes":"US 5 à 13","mid":"TPU","rub":"Gomme BD moulée","hard":"Rigide","upper":"Cuir, tige montante","src":"fiche officielle Black Diamond (blackdiamondequipment.com)"},"bd-momentum":{"mid":"TPU","rub":"BD BlackLabel","sole":4.3,"hard":"Mi-rigide","heel":"Légère à moyenne","w":557,"wref":"taille moyenne","src":"fiche officielle Black Diamond (blackdiamondequipment.com) et fiche Bergfreunde (bergfreunde.eu)"},"rc-circuit":{"rub":"RX-1 Allround","mid":"RC-Support","upper":"Cuir velours et mesh TPE","src":"fiche officielle Red Chili (redchiliclimbing.com)"},"mr-redline":{"rub":"Science Friction 3","hard":"Souple","heel":"Forte (Heel Clutch)","src":"fiche officielle Mad Rock (madrock.com)"},"ls-tarantulace":{"rub":"FriXion RS","sole":4.0,"heel":"Aucune","w":520,"wref":"taille moyenne","src":"fiche Bergfreunde (bergfreunde.eu)"},"ls-finale":{"rub":"Vibram XS Edge","sole":5.0,"hard":"Mi-rigide","mid":"LaSpoFlex 1.1mm","heel":"Légère à moyenne","w":480,"src":"fiche Bergfreunde (bergfreunde.eu)"},"sc-helix":{"rub":"Vibram XS Edge","sole":3.5,"heel":"Aucune","w":470,"wref":"taille moyenne","src":"fiche Bergfreunde (bergfreunde.eu)"},"oc-ozone":{"rub":"Vibram XS Grip","sole":4.0,"heel":"Forte","w":600,"wref":"taille moyenne","src":"fiche Bergfreunde (bergfreunde.eu)"},"oc-jett-lu":{"rub":"Cat Rubber 1.5","sole":4.0,"hard":"Rigide","heel":"Légère à moyenne","w":525,"wref":"taille moyenne","src":"fiche Bergfreunde (bergfreunde.eu)"},"oc-striker-lu":{"rub":"Cat Rubber 1.1","sole":4.5,"hard":"Mi-rigide","heel":"Aucune","w":409,"wref":"taille moyenne","src":"fiche Bergfreunde (bergfreunde.eu)"},"oc-advancer-qc":{"rub":"Cat Rubber 1.5","sole":4.0,"hard":"Rigide","heel":"Légère à moyenne","w":438,"wref":"taille moyenne","src":"fiche Bergfreunde (bergfreunde.eu)"},"oc-jett-qc":{"rub":"Cat Rubber 1.5","sole":4.0,"hard":"Rigide","heel":"Légère à moyenne","w":500,"wref":"taille moyenne","src":"fiche Bergfreunde (bergfreunde.eu)"},"ft-kirigami":{"rub":"Stealth C4","heel":"Légère à moyenne","src":"fiche Bergfreunde (bergfreunde.eu)"},"ft-hiangle":{"rub":"Stealth C4","sole":4.2,"heel":"Forte","w":450,"wref":"UK 6,5","src":"fiche Bergfreunde (bergfreunde.eu)"},"sc-origin-vs":{"heel":"Aucune","w":460,"wref":"taille moyenne","src":"fiche Bergfreunde (bergfreunde.eu)"},"sc-reflex-vs":{"rub":"Scarpa Vision","sole":4.0,"hard":"Souple","heel":"Aucune","w":480,"wref":"taille moyenne","src":"fiche Bergfreunde (bergfreunde.eu)"},"ls-ondra-comp":{"rub":"Vibram XS Grip 2","sole":3.5,"hard":"Souple","mid":"LaSpoFlex 1.1mm","heel":"Légère à moyenne","w":420,"wref":"taille moyenne","src":"fiche Bergfreunde (bergfreunde.eu)"},"ls-tarantula":{"rub":"FriXion Black","sole":4.0,"hard":"Rigide","mid":"LaSpoFlex 1.8 mm","heel":"Légère à moyenne","w":480,"wref":"taille moyenne","src":"fiche Bergfreunde (bergfreunde.eu)"},"mr-remora-pro":{"rub":"Science Friction 3.0, R2, Xtreme Friction","hard":"Souple","heel":"Forte","src":"fiche Bergfreunde (bergfreunde.eu)"},"oc-iris":{"rub":"Cat Rubber 1.5","sole":4.0,"hard":"Souple","heel":"Légère à moyenne","src":"fiche Bergfreunde (bergfreunde.eu)"},"rc-session":{"rub":"Red Chili RX3","sole":4.5,"hard":"Rigide","heel":"Aucune","src":"fiche Bergfreunde (bergfreunde.eu)"},"oc-sigma":{"rub":"Vibram","sole":4.0,"heel":"Forte","w":500,"wref":"taille moyenne","src":"fiche Bergfreunde (bergfreunde.eu)"},"oc-fury":{"rub":"Cat Rubber 1.5","sole":4.0,"hard":"Souple","heel":"Forte","w":420,"wref":"UK 7","src":"fiche Bergfreunde (bergfreunde.eu)"},"oc-striker-qc":{"rub":"Cat Rubber 1.1","sole":4.5,"hard":"Mi-rigide","heel":"Aucune","w":418,"wref":"taille moyenne","src":"fiche Bergfreunde (bergfreunde.eu)"},"oc-pearl":{"rub":"Cat Rubber 1.5","sole":4.0,"hard":"Rigide","heel":"Forte","w":430,"wref":"taille moyenne","src":"fiche Bergfreunde (bergfreunde.eu)"},"oc-havoc":{"rub":"Cat Rubber 1.5","sole":4.0,"hard":"Souple","heel":"Légère à moyenne","w":432,"wref":"UK 7","src":"fiche Bergfreunde (bergfreunde.eu)"},"oc-ozone-hv":{"rub":"Vibram XS Grip","sole":4.0,"hard":"Mi-rigide","heel":"Forte","w":480,"wref":"UK 7","src":"fiche Bergfreunde (bergfreunde.eu)"},"oc-jett-s":{"rub":"Cat Rubber 1.5","sole":4.0,"hard":"Rigide","heel":"Légère à moyenne","w":443,"wref":"taille moyenne","src":"fiche Bergfreunde (bergfreunde.eu)"},"mr-rover":{"rub":"Science Friction 3.0","hard":"Rigide","heel":"Légère à moyenne","src":"fiche Bergfreunde (bergfreunde.eu)"},"ls-tarantula-boulder":{"rub":"FriXion Black","sole":4.0,"hard":"Rigide","mid":"LaSpoFlex 1.1mm","heel":"Légère à moyenne","w":460,"wref":"taille moyenne","src":"fiche Bergfreunde (bergfreunde.eu)"},"dk-vertika":{"rub":"Vibram XS Grip","sole":4.0,"hard":"Mi-rigide","heel":"Légère à moyenne","w":570,"wref":"taille moyenne","src":"fiche Bergfreunde (bergfreunde.eu)"},"oc-bullit":{"rub":"Cat Rubber 1.5","sole":4.0,"hard":"Souple","heel":"Légère à moyenne","w":440,"wref":"taille moyenne","src":"fiche Bergfreunde (bergfreunde.eu)"},"mr-d2-one":{"rub":"Science Friction 3.0, R2","hard":"Mi-rigide","heel":"Forte","src":"fiche Bergfreunde (bergfreunde.eu)"},"oc-diamond-s":{"rub":"Cat Rubber 1.5","sole":4.0,"hard":"Mi-rigide","heel":"Forte","w":450,"wref":"taille moyenne","src":"fiche Bergfreunde (bergfreunde.eu)"},"rc-sausalito":{"rub":"RX","sole":4.5,"heel":"Aucune","w":456,"src":"fiche Bergfreunde (bergfreunde.eu)"},"ft-niad-lace":{"rub":"Stealth C4","heel":"Légère à moyenne","w":470,"wref":"UK 8,5","src":"fiche Bergfreunde (bergfreunde.eu)"},"ft-hiangle-pro":{"rub":"Stealth C4","sole":4.2,"heel":"Forte","w":414,"wref":"UK 8,5","src":"fiche Bergfreunde (bergfreunde.eu)"},"rc-voltage-x":{"rub":"Vibram XS Grip","sole":4.0,"hard":"Souple","heel":"Forte","src":"fiche Bergfreunde (bergfreunde.eu)"},"rc-clue":{"rub":"Vibram XS Grip","heel":"Forte","src":"fiche Bergfreunde (bergfreunde.eu)"},"bo-satori":{"rub":"Zenith Ultra 2.0","sole":4.0,"hard":"Souple","heel":"Forte","w":490,"wref":"UK 7,5","src":"fiche Bergfreunde (bergfreunde.eu)"},"rc-voltage-lace":{"rub":"Vibram XS Grip","hard":"Mi-rigide","heel":"Forte","w":560,"wref":"UK 8,5","src":"fiche Bergfreunde (bergfreunde.eu)"},"bo-crux":{"rub":"Zenith Pro","sole":4.5,"hard":"Souple","heel":"Forte","w":510,"wref":"UK 7,5","src":"fiche Bergfreunde (bergfreunde.eu)"},"bo-joker":{"rub":"Zenith Quattro","sole":4.0,"hard":"Mi-rigide","heel":"Légère à moyenne","w":490,"wref":"taille moyenne","src":"fiche Bergfreunde (bergfreunde.eu)"},"bo-indo":{"rub":"Zenith Ultra 2.0","sole":4.0,"hard":"Souple","heel":"Légère à moyenne","w":470,"wref":"taille moyenne","src":"fiche Bergfreunde (bergfreunde.eu)"},"ft-niad-moccasym":{"rub":"Stealth C4","heel":"Légère à moyenne","src":"fiche Bergfreunde (bergfreunde.eu)"},"bo-silex":{"rub":"Zenith Quattro","sole":4.5,"hard":"Rigide","heel":"Légère à moyenne","w":626,"wref":"UK 7,5","src":"fiche Bergfreunde (bergfreunde.eu)"},"bo-alpha":{"rub":"Zenith Quattro 2.0","sole":4.0,"hard":"Mi-rigide","heel":"Aucune","w":485,"wref":"UK 7,5","src":"fiche Bergfreunde (bergfreunde.eu)"},"rc-ventic-air-lace":{"rub":"Red Chili RX2","hard":"Souple","heel":"Légère à moyenne","src":"fiche Bergfreunde (bergfreunde.eu)"},"rc-ventic-air":{"rub":"RX","sole":4.5,"hard":"Souple","heel":"Aucune","w":490,"wref":"taille moyenne","src":"fiche Bergfreunde (bergfreunde.eu)"},"bo-ninja":{"rub":"Zenith Ultra","sole":4.0,"hard":"Souple","heel":"Forte","w":440,"wref":"taille moyenne","src":"fiche Bergfreunde (bergfreunde.eu)"},"ft-niad-vcs":{"rub":"Stealth C4","heel":"Légère à moyenne","w":470,"wref":"UK 8,5","src":"fiche Bergfreunde (bergfreunde.eu)"},"rc-charger":{"rub":"RX","sole":2.0,"hard":"Mi-rigide","heel":"Légère à moyenne","src":"fiche Bergfreunde (bergfreunde.eu)"},"bo-nodab":{"rub":"Zenith Pro 2.0","hard":"Mi-rigide","w":480,"wref":"taille moyenne","src":"fiche Bergfreunde (bergfreunde.eu)"},"rc-spirit":{"rub":"RX","hard":"Mi-rigide","heel":"Légère à moyenne","src":"fiche Bergfreunde (bergfreunde.eu)"},"rc-voltage-iii":{"rub":"Vibram XS Grip","hard":"Mi-rigide","heel":"Légère à moyenne","w":574,"wref":"taille moyenne","src":"fiche Bergfreunde (bergfreunde.eu)"},"rc-fusion":{"rub":"RX","hard":"Souple","heel":"Légère à moyenne","src":"fiche Bergfreunde (bergfreunde.eu)"},"bo-synergy":{"rub":"Zenith Ultra","sole":4.0,"hard":"Souple","heel":"Forte","w":470,"wref":"UK 6,5","src":"fiche Bergfreunde (bergfreunde.eu)"},"bo-beta":{"rub":"Zenith Quattro","sole":4.0,"w":525,"wref":"UK 7","src":"fiche Bergfreunde (bergfreunde.eu)"},"bo-mutant":{"rub":"Zenith Ultra","sole":4.0,"hard":"Mi-rigide","heel":"Forte","w":575,"wref":"UK 6,5","src":"fiche Bergfreunde (bergfreunde.eu)"},"bo-beta-eco":{"rub":"Zenith Quattro","hard":"Mi-rigide","w":472,"wref":"taille moyenne","src":"fiche Bergfreunde (bergfreunde.eu)"},"dk-klimb":{"rub":"Vibram XS Grip","sole":4.0,"hard":"Mi-rigide","heel":"Légère à moyenne","src":"fiche Bergfreunde (bergfreunde.eu)"},"dk-vertika-soft":{"rub":"Vibram XS Grip","sole":4.0,"hard":"Souple","heel":"Légère à moyenne","src":"fiche Bergfreunde (bergfreunde.eu)"},"sc-force":{"rub":"Vibram XS Edge","sole":3.5,"hard":"Rigide","heel":"Aucune","w":530,"wref":"UK 5","src":"fiche Bergfreunde (bergfreunde.eu)"}};/*TECH-END*/
+  // Les mesures publiées par la marque remplacent nos estimations (sur 5)
+  const r5 = (v10) => Math.max(1, Math.min(5, Math.round(v10 / 2)));
+  function applyTech(s) {
+    const t = s.tech;
+    if (t.asym10 != null) s.asym = r5(t.asym10);
+    if (t.grif10 != null) s.down = r5(t.grif10);
+    if (t.conf10 != null) s.comfort = r5(t.conf10);
+    if (t.flex != null) s.stiff = t.flex <= 0.7 ? 1 : t.flex <= 0.95 ? 2 : t.flex <= 1.15 ? 3 : t.flex <= 1.35 ? 4 : 5;
+    if (t.rub) s.rub = t.rub + (t.sole ? ' · ' + String(t.sole).replace('.', ',') + ' mm' : '');
+    s.ter = styleOf(s.lvl, s.stiff, s.asym, s.sens);
+  }
+  const VEGAN_BRANDS = new Set(['OC']);
+  // Prix convertis depuis le dollar (pas de prix public en euros relevé)
+  const EST = (s) => s.b === 'MR' || ['bd-momentum-lace', 'bd-method', 'bd-aspect', 'bd-aspect-pro'].includes(s.id);
+  const FR = new Set(['EB', 'DK']);
+  const SHOES = RAW.map((r, i) => ({ i, id: r[0], b: r[1], m: r[2], p: r[3], lvl: r[4], type: r[5], ter: styleOf(r[4], r[9], r[10], r[12]), shape: r[7], down: r[8], stiff: r[9], asym: r[10], comfort: r[11], sens: r[12], close: r[13], rub: r[14], vol: r[15], note: NOTE[r[0]] || '', vegan: VEGAN.has(r[0]) || VEGAN_BRANDS.has(r[1]), fr: FR.has(r[1]), tech: TECH[r[0]] || {} }));
+  SHOES.forEach(applyTech);
+  const LEAF = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19C5 9 11 4 20 4c0 9-5 15-15 15z"/><path d="M5 19l7-7"/></svg>';
+  const badges = (s, full) => (s.fr ? `<span class="bd fr"><i class="flag"></i>${full ? 'Marque française' : 'FR'}</span>` : '') + (s.vegan ? `<span class="bd vg">${LEAF}Vegan</span>` : '');
+  const byId = (id) => SHOES.find((s) => s.id === id);
+
+  let PROF = { lvl: 2, type: 'bloc', ter: 'mix', foot: 'Standard', prio: 'equil', budget: 150 };
+  try { const saved = JSON.parse(localStorage.getItem('vk-shoe-prof3') || 'null'); if (saved && saved.lvl && saved.type) PROF = saved; } catch (e) {}
+  // Penalties: practice type and terrain
+  function typePen(want, has) {
+    if (has === 'spe') return 22;
+    if (want === 'poly') return has === 'poly' ? 0 : 6;
+    if (has === want || has === 'poly') return 0;
+    if (want === 'gv') return has === 'voie' ? 6 : 18;
+    if (want === 'voie') return has === 'gv' ? 4 : 14;
+    return 18;
+  }
+  function terPen(want, has) {
+    if (want === 'mix') return has === 'mix' ? 0 : 6;
+    if (has === want) return 0;
+    return has === 'mix' ? 5 : 14;
+  }
+
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const priceTxt = (s) => (EST(s) ? '≈ ' : '') + eur(s.p);
+  const eur = (p) => p.toLocaleString('fr-FR', { minimumFractionDigits: p % 1 ? 2 : 0, maximumFractionDigits: 2 }) + ' €';
+  const photo = (s, cls = '') => `<div class="ph ${cls}"><img src="shoes/${s.id}.webp" alt="${esc(BRANDS[s.b] + ' ' + s.m)}" loading="lazy" decoding="async"></div>`;
+  const bar5 = (v) => '<span class="bar5">' + [1, 2, 3, 4, 5].map((i) => '<i class="' + (i <= v ? 'f' : '') + '"></i>').join('') + '</span>';
+  const mClass = (n) => n >= 85 ? 'm-good' : n >= 70 ? 'm-mid' : 'm-low';
+  const fitsFoot = (vol, foot) => vol === 'HV + LV' || vol === foot || (vol === 'Standard + LV' && foot !== 'Large');
+
+  // Score = moyenne pondérée de 6 critères notés de 0 à 100 (pas de plafond artificiel)
+  const WEIGHTS = { lvl: 25, type: 20, ter: 15, foot: 15, prio: 15, budget: 10 };
+  const CRIT = { lvl: 'Niveau', type: 'Pratique', ter: 'Souplesse', foot: 'Pied', prio: 'Priorité', budget: 'Budget' };
+  // Indices 0-5 calculés à partir des données (officielles quand la marque les publie)
+  const perfIdx = (s) => Math.min(5, 0.35 * s.asym + 0.35 * s.down + 0.3 * s.sens + (s.tech.sole && s.tech.sole <= 3.5 ? 0.3 : 0));
+  const comfortIdx = (s) => s.tech.conf10 ? s.tech.conf10 / 2 : s.comfort;
+  function evaluate(s) {
+    const P = PROF; const plus = [], minus = []; const part = {};
+    const diff = s.lvl - P.lvl;
+    part.lvl = diff === 0 ? 100 : diff === 1 ? 55 : diff >= 2 ? 15 : diff === -1 ? 75 : diff === -2 ? 45 : 25;
+    if (diff > 0) minus.push(diff > 1 ? 'Nettement au-dessus de ton niveau : forme exigeante, peu confortable' : 'Un cran au-dessus de ton niveau : idéal pour progresser, moins confortable');
+    else if (diff < 0) minus.push('Pensé pour un niveau plus débutant : manquera de précision sur le dur');
+    else plus.push('Conçu pour ton niveau (' + LV[s.lvl].toLowerCase() + ')');
+    const tp = typePen(P.type, s.type); part.type = Math.max(0, 100 - tp * 4);
+    if (s.type === 'spe') minus.push('Chausson spécialisé : ' + s.note.toLowerCase());
+    else if (!tp) plus.push(s.type === 'poly' ? 'Polyvalent : convient aussi pour ' + (TYPE_PHRASE[P.type] === 'un peu de tout' ? 'toutes tes pratiques' : TYPE_PHRASE[P.type]) : 'Conçu pour ' + TYPE_PHRASE[s.type]);
+    else minus.push(P.type === 'poly' ? 'Spécialisé ' + TYPE[s.type].toLowerCase() + ' : moins polyvalent' : 'Pensé pour ' + (TYPE_PHRASE[s.type] || 'autre chose') + ', pas pour ' + TYPE_PHRASE[P.type]);
+    const rp = terPen(P.ter, s.ter); part.ter = Math.max(0, 100 - rp * 4.5);
+    if (!rp) plus.push(s.ter === 'mix' ? 'Mi-rigide : polyvalent, petites prises comme adhérence' : s.ter === 'adh' ? 'Souple : idéal en adhérence et sur les volumes' : 'Rigide : tient bien sur les petites prises');
+    else minus.push(s.ter === 'mix' ? 'Mi-rigide : moins marqué que ce que tu cherches' : s.ter === 'adh' ? 'Plutôt souple : fait pour l’adhérence et les volumes' : 'Plutôt rigide : fait pour les petites prises');
+    part.foot = 100;
+    if (s.vol === 'HV + LV') plus.push('Existe en version pied large (HV) et pied fin (LV)');
+    else if (s.vol === 'Standard + LV' && P.foot === 'Fin') plus.push('Existe en version LV pour pied fin');
+    else if (!fitsFoot(s.vol, P.foot)) {
+      if (P.foot === 'Large') { part.foot = s.vol === 'Fin' ? 20 : 65; minus.push(s.vol === 'Fin' ? 'Forme fine : risque de compression sur un pied large' : 'Volume standard : à essayer si ton avant-pied est large'); }
+      else if (P.foot === 'Fin') { part.foot = s.vol === 'Large' ? 35 : 85; if (s.vol === 'Large') minus.push('Volume large : risque de flottement sur un pied fin'); }
+      else if (s.vol === 'Fin') { part.foot = 70; minus.push('Forme fine : à essayer avant d’acheter'); }
+    } else plus.push('Volume adapté à ton pied');
+    const c = comfortIdx(s), pf = perfIdx(s);
+    if (P.prio === 'confort') { part.prio = Math.round(c / 5 * 100); if (c >= 4) plus.push(s.tech.conf10 ? 'Confort noté ' + s.tech.conf10 + '/10 par ' + BRANDS[s.b] : 'Très confortable sur une séance complète'); else if (c <= 2.5) minus.push('Peu confortable : à réserver aux essais'); }
+    else if (P.prio === 'perf') { part.prio = Math.round(pf / 5 * 100); if (pf >= 4) plus.push('Orienté performance : précis et sensible'); else if (pf <= 2.5) minus.push('Peu précis pour des projets durs'); }
+    else { part.prio = Math.round(Math.max(0, 100 - Math.abs(c - pf) * 18 - Math.max(0, 3 - Math.min(c, pf)) * 15)); if (part.prio >= 80) plus.push('Bon équilibre entre confort et précision'); }
+    const over = (s.p - P.budget) / P.budget;
+    part.budget = P.budget >= 260 || over <= 0 ? 100 : Math.max(0, Math.round(100 - over * 250));
+    if (P.budget < 260 && over > 0) minus.push('Au-dessus de ton budget (' + P.budget + ' €)');
+    else if (s.p <= P.budget * 0.7) plus.push('Bien en dessous de ton budget');
+    let sum = 0; for (const k in WEIGHTS) sum += part[k] * WEIGHTS[k];
+    return { score: Math.round(sum / 100), part, plus, minus };
+  }
+
+  const num = (v) => String(v).replace('.', ',');
+  // Explications courtes ouvertes par les petits « i » de la fiche
+  const GLOSS = {
+    'Cambrure': 'La courbure du chausson vers le bas. Plus il est cambré, plus les orteils poussent vers la pointe : idéal en dévers pour crocheter les prises, moins confortable en dalle.',
+    'Rigidité': 'La résistance de la semelle à la flexion. Un chausson rigide tient mieux sur les petites prises sans fatiguer le pied ; un souple donne plus de sensations.',
+    'Asymétrie': 'À quel point la pointe est décalée vers le gros orteil. Plus c’est asymétrique, plus la force se concentre sur le gros orteil : précis sur les petits appuis, mais moins confortable.',
+    'Confort': 'Combien de temps tu peux le garder aux pieds sans douleur. Un chausson très confortable convient aux longues séances et aux débutants.',
+    'Sensibilité': 'Ta capacité à sentir la prise sous le pied. Elle dépend surtout de l’épaisseur de la semelle et de la souplesse : plus c’est fin et souple, plus tu ressens.',
+    'Type': 'La pratique pour laquelle le chausson est pensé : bloc, voie, grande voie ou un peu de tout.',
+    'Souplesse': 'Souple = adhérence, volumes et dalles. Rigide = petites prises et réglettes. Mi-rigide = un compromis entre les deux.',
+    'Forme': 'Plat : confortable, pour débuter ou grimper longtemps. Légèrement cambré : polyvalent. Agressif : très cambré, pour le dévers et la performance.',
+    'Fermeture': 'Velcro : rapide à enfiler, pratique en bloc. Lacets : serrage précis sur tout le pied, idéal en voie. Ballerine (slipper) : sans fermeture, très près du pied.',
+    'Gomme': 'Le caoutchouc de la semelle. Une gomme tendre accroche plus mais s’use plus vite ; une gomme dure dure plus longtemps et tient mieux sur les carres.',
+    'Volume': 'L’espace intérieur du chausson. Pied fin (LV) : volume réduit. Pied large (HV) : plus de place à l’avant-pied et au cou-de-pied.',
+    'À savoir': 'Une particularité du modèle à connaître avant de l’acheter.',
+    'Dureté gomme': 'Mesurée en Shore A : plus le chiffre est haut, plus la gomme est dure. Dure = durable et stable sur les carres ; tendre = plus d’adhérence en friction.',
+    'Abrasion': 'Le volume de gomme perdu lors d’un test d’usure normalisé, en mm³. Plus le chiffre est bas, plus la semelle dure longtemps.',
+    'Flex à 45°': 'La force qu’il faut pour plier le chausson à 45°, en daN. Plus le chiffre est haut, plus le chausson est rigide.',
+    'Griffe': 'La note EB pour la cambrure : à quel point le chausson « griffe » la prise avec les orteils. Plus c’est haut, plus il est fait pour le dévers.',
+    'Poids': 'Le poids de la paire, à la pointure indiquée. Un chausson léger se fait oublier, mais le poids dépend beaucoup de la taille.',
+    'Semelle': 'La gomme utilisée et son épaisseur. Fine (3 à 3,5 mm) : plus de sensations. Épaisse (4 à 5 mm) : plus durable et plus de soutien.',
+    'Dureté semelle': 'À quel point la semelle résiste quand tu appuies dessus : souple, mi-rigide ou rigide.',
+    'Intercalaire': 'La couche cachée entre la semelle et le pied. Plus elle est longue et épaisse, plus le chausson soutient le pied et tient sur les petites prises.',
+    'Tension du talon': 'La force avec laquelle le talon plaque le pied vers l’avant. Une forte tension garde la pointe puissante et aide pour les crochetages de talon.',
+    'Tige': 'Le matériau du dessus du chausson. Le cuir se détend et se forme au pied ; la microfibre et le synthétique bougent peu et sèchent vite.',
+    'Pointures': 'Les tailles disponibles. Vérifie le guide de la marque : certaines se prennent à ta pointure de ville, d’autres plus petit.',
+    'Vegan': 'Fabriqué sans cuir ni colle d’origine animale, d’après la marque.',
+    'Usages EB': 'La note donnée par EB pour chaque pratique, sur 10.',
+  };
+  const ib = (k) => GLOSS[k] ? `<button class="info-btn ghost mini" data-gloss="${k}" aria-label="Que veut dire ${k} ?">i</button>` : '';
+  const gauge = (label, v, min, max, unit, hint) => `<div class="gauge"><span>${label}${ib(label)}${hint ? `<small>${hint}</small>` : ''}</span><span class="track"><i style="left:${Math.max(0, Math.min(100, (v - min) / (max - min) * 100))}%"></i></span><b>${num(v)} ${unit}</b></div>`;
+  function techPanel(s) {
+    const t = s.tech; if (!t.src) return '';
+    const kv = [];
+    if (t.w) kv.push(['Poids', t.w + ' g la paire' + (t.wref ? ' (' + t.wref + ')' : '')]);
+    if (t.sole || t.rub) kv.push(['Semelle', [t.rub || s.rub, t.sole ? num(t.sole) + ' mm' : ''].filter(Boolean).join(' · ')]);
+    if (t.hard) kv.push(['Dureté semelle', t.hard]);
+    if (t.mid) kv.push(['Intercalaire', t.mid]);
+    if (t.heel) kv.push(['Tension du talon', t.heel]);
+    if (t.upper) kv.push(['Tige', t.upper]);
+    if (t.sizes) kv.push(['Pointures', t.sizes]);
+    if (s.vegan) kv.push(['Vegan', 'Oui, sans matière animale']);
+    const marks = [['Confort', t.conf10], ['Asymétrie', t.asym10], ['Griffe', t.grif10]].filter(([, v]) => v != null);
+    return `<div class="panel"><h3>Données techniques</h3>
+      ${t.shore ? gauge('Dureté gomme', t.shore, 40, 100, 'Shore A', 'plus haut = plus dur') : ''}
+      ${t.abr ? gauge('Abrasion', t.abr, 0, 300, 'mm³', 'plus bas = plus durable') : ''}
+      ${t.flex ? gauge('Flex à 45°', t.flex, 0.4, 1.9, 'daN', 'résistance à la flexion') : ''}
+      ${marks.length ? `<div class="marks">${marks.map(([k, v]) => `<div><b>${v}<small>/10</small></b><span>${k}${ib(k === 'Griffe' ? 'Griffe' : k)}</span></div>`).join('')}</div>` : ''}
+      ${kv.length ? `<dl class="kv">${kv.map(([k, v]) => `<dt>${k}${ib(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>` : ''}
+      ${t.use ? `<div class="c-meta" style="margin-top:10px"><span class="tag" style="background:none;padding-left:0">Usages EB${ib('Usages EB')}</span>${t.use.map(([k, v]) => `<span class="tag">${k} ${v}/10</span>`).join('')}</div>` : ''}
+      <div class="src">Source : ${t.src}</div></div>`;
+  }
+
+  function coachNote(s) {
+    const L = [];
+    if (s.shape === 0) L.push('Forme plate et ' + (s.comfort >= 5 ? 'très confortable' : 'tolérante') + ' : prends-le à ta pointure de ville ou une demi en dessous.');
+    if (s.shape === 1) L.push('Légère cambrure : bon compromis pour grimper toute la séance tout en posant précisément les pieds sur les petites prises.');
+    if (s.shape === 2) L.push('Forme agressive : elle pousse les orteils vers la pointe pour crocheter et tirer sur les prises en dévers. Garde-le pour tes essais, pas pour l\'échauffement.');
+    if (s.stiff >= 4) L.push('Semelle rigide : ton pied reste stable sur les réglettes et en dalle sans fatiguer le mollet.');
+    if (s.stiff <= 2) L.push('Semelle souple : excellente sensibilité sur les volumes et en adhérence, mais il faut des pieds déjà forts.');
+    if (s.close === 'Lacets') L.push('Les lacets permettent d\'ajuster le serrage au millimètre, idéal pour les longues voies.');
+    if (s.close === 'Slipper') L.push('Chausson sans fermeture : il s\'enfile en une seconde entre deux blocs.');
+    return L.join(' ');
+  }
+
+  const QUIZ = [
+    { k: 'lvl', q: 'Tu grimpes à quel niveau ?', o: [[1, 'Je débute', 'Moins de 6 mois ou jusqu\'au 5'], [2, 'Intermédiaire', 'Du 6a au 6c'], [3, 'Confirmé', 'Du 7a au 7b+'], [4, 'Expert', '7c et plus']] },
+    { k: 'type', q: 'Tu grimpes surtout…', o: [['bloc', 'En bloc', 'Dévers, talons, crochetages'], ['voie', 'En voie', 'Couennes, réglettes, longues séances'], ['poly', 'Un peu de tout', 'Bloc et voie selon les séances'], ['gv', 'En grande voie', 'Plusieurs longueurs, fissures, montagne']] },
+    { k: 'ter', q: 'Tu préfères un chausson…', o: [['adh', 'Souple', 'Adhérence, gros volumes, dalles'], ['grat', 'Rigide', 'Petites prises, réglettes, rocher'], ['mix', 'Entre les deux', 'Un chausson polyvalent']] },
+    { k: 'foot', q: 'Ton pied est plutôt…', o: [['Fin', 'Fin', 'Talon étroit, le chausson flotte souvent'], ['Standard', 'Standard', 'Aucun problème particulier'], ['Large', 'Large', 'Avant-pied large ou cou-de-pied haut']] },
+    { k: 'prio', q: 'Ce qui compte le plus pour toi ?', o: [['confort', 'Le confort', 'Garder les chaussons toute la séance'], ['equil', 'L\'équilibre', 'Confort et précision à parts égales'], ['perf', 'La performance', 'Précision maximale sur mes projets']] },
+    { k: 'budget', q: 'Ton budget maximum ?', o: [[90, 'Jusqu\'à 90 €', 'Entrée de gamme'], [130, 'Jusqu\'à 130 €', 'Milieu de gamme'], [200, 'Jusqu\'à 200 €', 'Haut de gamme'], [260, 'Pas de limite', 'Je veux voir toute la gamme']] }
+  ];
+
+  const ICON = {
+    back: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>',
+    spark: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.4 5.4L20 9l-4.2 3.8L17 19l-5-3-5 3 1.2-6.2L4 9l5.6-.6z"/></svg>',
+    search: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>',
+    play: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 4l14 8-14 8z"/></svg>'
+  };
+  const NAV = `<nav class="bottomnav" aria-label="Navigation de l'app">
+    <div class="nav-i"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10l9-7 9 7v10a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></svg></span>Accueil</div>
+    <div class="nav-i accent"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></span>Entraînement</div>
+    <div class="nav-i"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></span>Profil</div>
+    <div class="nav-i"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></span>Programmes</div>
+  </nav>`;
+
+  const apps = [];
+  function rerenderAll() { apps.forEach((a) => a.render()); }
+
+  function createApp(root, init) {
+    const S = Object.assign({ view: 'list', detail: null, sel: [], type: 'all', ter: 'all', brands: new Set(), fr: false, vegan: false, q: '', sort: 'match', quiz: null, info: false }, init);
+    root.innerHTML = `<div class="status"><span>9:41</span><span class="island"></span><span class="bat">5G <svg width="24" height="12" viewBox="0 0 24 12"><rect x=".5" y=".5" width="20" height="11" rx="3" fill="none" stroke="currentColor" opacity=".5"/><rect x="2" y="2" width="16" height="8" rx="1.6" fill="currentColor"/><rect x="21.5" y="4" width="1.8" height="4" rx=".9" fill="currentColor" opacity=".5"/></svg></span></div>
+      <div class="appbar"><button class="icon-btn" data-k="back" aria-label="Retour">${ICON.back}</button><h2></h2><button class="icon-btn" data-k="quiz" aria-label="Trouver mon chausson">${ICON.spark}</button></div>
+      <div class="view"></div><div class="cmp-host"></div>${NAV}<div class="sheet-host"></div>`;
+    const $ = (sel) => root.querySelector(sel);
+    const view = $('.view');
+
+    function listShoes() {
+      const q = S.q.trim().toLowerCase();
+      const L = SHOES.filter((s) => (S.type === 'all' || s.type === S.type) && (S.ter === 'all' || s.ter === S.ter) && (!S.brands.size || S.brands.has(s.b)) && (!S.fr || s.fr) && (!S.vegan || s.vegan) && (!q || (BRANDS[s.b] + ' ' + s.m + ' ' + (BRAND_SUB[s.b] || '')).toLowerCase().includes(q)))
+        .map((s) => ({ s, e: evaluate(s) }));
+      const k = S.sort;
+      L.sort((x, y) => k === 'price' ? x.s.p - y.s.p : k === 'comfort' ? y.s.comfort - x.s.comfort || y.e.score - x.e.score : k === 'perf' ? (y.s.down + y.s.asym + y.s.sens) - (x.s.down + x.s.asym + x.s.sens) || x.s.p - y.s.p : y.e.score - x.e.score || x.s.p - y.s.p);
+      return L;
+    }
+
+    function renderList() {
+      const L = listShoes();
+      const P = PROF;
+      const profTxt = [LV[P.lvl], TYPE[P.type], 'chausson ' + TER[P.ter].toLowerCase(), 'pied ' + P.foot.toLowerCase(), P.budget >= 260 ? 'sans limite' : '≤ ' + P.budget + ' €'].join(' · ');
+      const discChips = [['all', 'Tous les types'], ['bloc', 'Bloc'], ['voie', 'Voie'], ['poly', 'Polyvalent'], ['gv', 'Grande voie'], ['spe', 'Spécial']].map(([k, v]) => `<button class="chip ${S.type === k ? 'on' : ''}" data-type="${k}">${v}</button>`).join('');
+      const terSeg = `<div class="seg-row"><div class="seg">${[['all', 'Tous'], ['adh', 'Souple'], ['grat', 'Rigide'], ['mix', 'Mi-rigide']].map(([k, v]) => `<button class="${S.ter === k ? 'on' : ''}" data-ter="${k}">${v}</button>`).join('')}</div><button class="info-btn ghost" data-k="terinfo" aria-label="Souple ou rigide ?">i</button></div>`;
+      const flagChips = `<button class="chip ${S.fr ? 'on' : ''}" data-flag="fr"><i class="flag"></i>Français</button><button class="chip ${S.vegan ? 'on' : ''}" data-flag="vegan">${LEAF} Vegan</button>`;
+      const brandChips = flagChips + Object.entries(BRANDS).map(([k, v]) => `<button class="chip ${S.brands.has(k) ? 'on' : ''}" data-brand="${k}">${v}${BRAND_SUB[k] ? ' · ' + BRAND_SUB[k] : ''}</button>`).join('');
+      const showSpot = !S.q && !S.brands.size && !S.fr && !S.vegan && S.type === 'all' && S.ter === 'all';
+      const spot = showSpot ? `<button class="eb-link" data-brand="EB"><i class="flag"></i>Découvrir EB, marque française<span aria-hidden="true">›</span></button>` : '';
+      const cards = L.map(({ s, e }) => {
+        const on = S.sel.includes(s.i);
+        return `<div class="card ${on ? 'sel' : ''} ${s.b === 'EB' ? 'eb' : ''}" role="button" tabindex="0" data-open="${s.i}">
+          ${photo(s)}
+          <div class="c-body">
+            <div class="c-top"><div style="min-width:0"><div class="brand">${BRANDS[s.b]}</div><div class="model">${esc(s.m)}</div></div><span class="match ${mClass(e.score)}">${e.score}%</span></div>
+            <div class="c-meta">${badges(s)}<span class="tag t-type">${TYPE[s.type]}</span><span class="tag">${TER[s.ter]}</span><span class="tag">${LV[s.lvl]}</span></div>
+            <div class="c-bottom"><span class="price">${priceTxt(s)}</span><button class="addbtn ${on ? 'on' : ''}" data-add="${s.i}">${on ? '✓ Ajouté' : '+ Comparer'}</button></div>
+          </div></div>`;
+      }).join('');
+      return `<label class="search">${ICON.search}<input class="q" type="search" placeholder="Rechercher un modèle" value="${esc(S.q)}" aria-label="Rechercher un modèle"></label>
+        <div class="profile"><div class="txt"><div class="lbl">Recommandé pour toi <button class="info-btn" data-k="info" aria-label="Comment est calculé le score">i</button></div><div class="val">${profTxt}</div></div><button data-k="quiz">Modifier</button></div>
+        <div class="chips">${discChips}</div>
+        ${terSeg}
+        <div class="chips">${brandChips}</div>
+        <div class="listhead"><span class="n"><b>${L.length}</b> chaussons</span>
+          <select class="sort" aria-label="Trier"><option value="match">Pour toi</option><option value="price">Prix croissant</option><option value="perf">Plus performants</option><option value="comfort">Plus confortables</option></select></div>
+        ${spot}
+        <div class="cards">${cards || '<div class="empty">Aucun chausson ne correspond. Retire un filtre.</div>'}</div>`;
+    }
+
+    function renderDetail() {
+      const s = SHOES[S.detail]; const e = evaluate(s); const on = S.sel.includes(s.i);
+      const links = [['Pose de pieds', 'Conseil technique'], ['Pointe des pieds', 'Exercice · précision'], ['Quart interne', 'Exercice · placement']];
+      return `<div class="hero">${photo(s)}
+        <div class="head"><div class="row-sb"><div><div class="brand">${BRANDS[s.b]}${BRAND_SUB[s.b] ? ' · ' + BRAND_SUB[s.b] : ''}</div><div class="model">${esc(s.m)}</div></div><span class="score-wrap"><span class="match ${mClass(e.score)}" style="font-size:14px">${e.score}%</span><button class="info-btn ghost" data-k="info" aria-label="Comment est calculé le score">i</button></span></div>
+        ${s.fr || s.vegan ? `<div class="c-meta">${badges(s, true)}</div>` : ''}
+        <div class="row-sb"><span class="price" style="font-size:20px">${priceTxt(s)}</span><span class="c-meta"><span class="tag">${LV[s.lvl]}</span><span class="tag">${SHAPE[s.shape]}</span></span></div></div></div>
+        <div class="panel"><h3>Pour ton profil</h3><ul class="why">${e.plus.map((t) => `<li><span class="b p">✓</span>${t}</li>`).join('')}${e.minus.map((t) => `<li><span class="b m">!</span>${t}</li>`).join('')}</ul></div>
+        <div class="panel"><h3>Caractéristiques</h3>
+          ${[['Cambrure', s.down], ['Rigidité', s.stiff], ['Asymétrie', s.asym], ['Confort', s.comfort], ['Sensibilité', s.sens]].map(([k, v]) => `<div class="spec"><span>${k}${ib(k)}</span>${bar5(v)}<b>${v}/5</b></div>`).join('')}
+          <dl class="kv"><dt>Type${ib('Type')}</dt><dd>${TYPE[s.type]}</dd><dt>Souplesse${ib('Souplesse')}</dt><dd>${TER[s.ter]}</dd><dt>Forme${ib('Forme')}</dt><dd>${SHAPE[s.shape]}</dd><dt>Fermeture${ib('Fermeture')}</dt><dd>${s.close}</dd><dt>Gomme${ib('Gomme')}</dt><dd>${esc(s.rub)}</dd><dt>Volume${ib('Volume')}</dt><dd>${s.vol}</dd>${s.note ? `<dt>À savoir${ib('À savoir')}</dt><dd>${esc(s.note)}</dd>` : ''}</dl></div>
+        ${techPanel(s)}
+        <div class="panel"><h3>Le conseil du coach</h3><div class="coach"><span class="av">BC</span><span>${coachNote(s)}</span></div></div>
+        <div class="panel"><h3>Travaille tes pieds</h3>${links.map(([t, sub]) => `<div class="link-row"><span class="ic">${ICON.play}</span><span>${t}<small>${sub}</small></span></div>`).join('')}</div>
+        <div class="cta"><button class="btn sec" data-add="${s.i}">${on ? '✓ Ajouté' : '+ Comparer'}</button><button class="btn pri" data-shop="1">Voir les prix</button></div>`;
+    }
+
+    function radar(items) {
+      const axes = [['Cambrure', 'down'], ['Rigidité', 'stiff'], ['Asymétrie', 'asym'], ['Confort', 'comfort'], ['Sensibilité', 'sens']];
+      const cx = 170, cy = 128, R = 86, n = axes.length;
+      const pt = (i, v) => { const a = -Math.PI / 2 + i * 2 * Math.PI / n; return [cx + Math.cos(a) * R * v / 5, cy + Math.sin(a) * R * v / 5]; };
+      let g = '';
+      [1, 2, 3, 4, 5].forEach((lv) => { g += `<polygon points="${axes.map((_, i) => pt(i, lv).join(',')).join(' ')}" fill="none" stroke="var(--border)" stroke-width="1"/>`; });
+      axes.forEach(([lab], i) => {
+        const [x, y] = pt(i, 5); const [lx, ly] = pt(i, 6.15);
+        g += `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="var(--border)"/>`;
+        g += `<text x="${lx}" y="${ly + 4}" text-anchor="${lx < cx - 5 ? 'end' : lx > cx + 5 ? 'start' : 'middle'}" font-size="11.5" font-weight="600" fill="var(--muted-fg)">${lab}</text>`;
+      });
+      items.forEach((s, k) => {
+        const c = `var(--c${k + 1})`;
+        g += `<polygon points="${axes.map(([, key], i) => pt(i, s[key]).join(',')).join(' ')}" fill="${c}" fill-opacity=".14" stroke="${c}" stroke-width="2.2" stroke-linejoin="round"/>`;
+        axes.forEach(([, key], i) => { const [x, y] = pt(i, s[key]); g += `<circle cx="${x}" cy="${y}" r="3" fill="${c}"/>`; });
+      });
+      return `<svg viewBox="0 0 340 250" role="img" aria-label="Radar des caractéristiques">${g}</svg>`;
+    }
+
+    function renderCompare() {
+      const items = S.sel.map((i) => SHOES[i]);
+      if (items.length < 2) return '<div class="empty">Ajoute au moins 2 chaussons depuis la liste pour les comparer.</div>';
+      const cols = `grid-template-columns: repeat(${items.length}, minmax(0, 1fr))`;
+      const sc = items.map((s) => evaluate(s).score), pr = items.map((s) => s.p);
+      const heads = items.map((s, k) => `<div class="cmp-h" style="--cc: var(--c${k + 1})"><button class="x" data-rm="${s.i}" aria-label="Retirer">×</button>${photo(s)}<div class="brand">${BRANDS[s.b]}</div><div class="model">${esc(s.m)}</div></div>`).join('');
+      const best = (arr, dir) => { const t = dir > 0 ? Math.max(...arr) : Math.min(...arr); return arr.every((v) => v === t) ? [] : arr.map((v, i) => v === t ? i : -1).filter((i) => i >= 0); };
+      const row = (label, vals, b = []) => `<div class="tr" style="${cols}"><span class="th">${label}${label.startsWith('Adéquation') ? ' <button class="info-btn ghost" data-k="info" aria-label="Comment est calculé le score">i</button>' : ''}</span>${vals.map((v, i) => `<span class="td ${b.includes(i) ? 'best' : ''}">${v}</span>`).join('')}</div>`;
+      const num = (key) => { const a = items.map((s) => s[key]); return [a.map((v) => v + '/5'), best(a, 1)]; };
+      const pick = (fn) => items.reduce((a, b) => fn(b) > fn(a) ? b : a);
+      const legend = items.map((s, k) => `<span><i style="background: var(--c${k + 1})"></i>${esc(s.m)}</span>`).join('');
+      return `<div class="cmp-heads" style="${cols}">${heads}</div>
+        <div class="radar-wrap">${radar(items)}<div class="legend">${legend}</div></div>
+        <div class="verdict">
+          <div><span>Le plus adapté à toi</span><b>${esc(items[sc.indexOf(Math.max(...sc))].m)}</b></div>
+          <div><span>Le plus confortable</span><b>${esc(pick((s) => s.comfort * 10 - s.p / 100).m)}</b></div>
+          <div><span>Le plus précis</span><b>${esc(pick((s) => s.asym + s.sens + s.down - s.p / 1000).m)}</b></div>
+          <div><span>Le moins cher</span><b>${esc(items[pr.indexOf(Math.min(...pr))].m)}</b></div>
+        </div>
+        <div class="ctable">
+          ${row('Adéquation à ton profil', sc.map((v) => v + '%'), best(sc, 1))}
+          ${row('Prix', items.map(priceTxt), best(pr, -1))}
+          ${row('Type', items.map((s) => TYPE[s.type]))}
+          ${row('Souplesse', items.map((s) => TER[s.ter]))}
+          ${row('Niveau', items.map((s) => LV[s.lvl]))}
+          ${row('Forme', items.map((s) => SHAPE[s.shape]))}
+          ${row('Confort', ...num('comfort'))}
+          ${row('Sensibilité', ...num('sens'))}
+          ${row('Rigidité', ...num('stiff'))}
+          ${row('Asymétrie', ...num('asym'))}
+          ${row('Labels', items.map((s) => s.fr || s.vegan ? `<span class="c-meta">${badges(s)}</span>` : '—'))}
+          ${row('Fermeture', items.map((s) => s.close))}
+          ${row('Gomme', items.map((s) => esc(s.rub)))}
+          ${row('Volume', items.map((s) => s.vol))}
+        </div>`;
+    }
+
+    function renderSheet() {
+      const host = $('.sheet-host');
+      if (S.gloss) {
+        host.innerHTML = `<div class="scrim" data-close="1"><div class="sheet" role="dialog" aria-label="${esc(S.gloss)}">
+          <span class="grab"></span>
+          <h4>${esc(S.gloss)}</h4>
+          <p class="info-lede">${GLOSS[S.gloss]}</p>
+          <button class="btn pri" data-close="1">Compris</button>
+        </div></div>`;
+        return;
+      }
+      if (S.terInfo) {
+        host.innerHTML = `<div class="scrim" data-close="1"><div class="sheet" role="dialog" aria-label="Souple ou rigide ?">
+          <span class="grab"></span>
+          <h4>Souple ou rigide ?</h4>
+          <ul class="rules">
+            <li><b>Rigide</b><span>La semelle ne plie pas sous ton poids : tu tiens mieux les petites prises et les réglettes, sans fatiguer le pied.</span></li>
+            <li><b>Souple</b><span>Le chausson épouse la prise : plus de sensations et d’adhérence sur les volumes, les dalles et les pieds en friction.</span></li>
+            <li><b>Mi-rigide</b><span>Un compromis qui se débrouille dans les deux cas.</span></li>
+          </ul>
+          <button class="btn pri" data-close="1">Compris</button>
+        </div></div>`;
+        return;
+      }
+      if (S.info) {
+        const P = PROF;
+        const prio = P.prio === 'confort' ? 'Tu privilégies le confort : note de confort du chausson (celle de la marque quand elle la publie, comme EB sur 10).' : P.prio === 'perf' ? 'Tu privilégies la performance : asymétrie, cambrure et sensibilité (bonus si la semelle fait 3,5 mm ou moins).' : 'Tu veux l’équilibre : le chausson gagne s’il est à la fois confortable et précis.';
+        
+        host.innerHTML = `<div class="scrim" data-close="1"><div class="sheet" role="dialog" aria-label="Comment est calculé le score">
+          <span class="grab"></span>
+          <span class="qn">Score d'adéquation</span>
+          <h4>Comment est calculé le % ?</h4>
+          <p class="info-lede">Il indique à quel point un chausson correspond à <b>ton profil</b>. Ce n'est pas une note de qualité : un chausson d'expert peut avoir un score bas pour un débutant.</p>
+          <p class="info-sub">Chaque critère est noté sur 100, puis pondéré :</p>
+          <ul class="rules">
+            <li><b>Niveau<small>25 %</small></b><span>100 si conçu pour ton niveau (${LV[P.lvl].toLowerCase()}), 55 un cran au-dessus, 75 un cran en dessous.</span></li>
+            <li><b>Pratique<small>20 %</small></b><span>${P.type === 'poly' ? 'Un chausson polyvalent a 100, un spécialisé 76.' : '100 s’il est conçu pour ' + TYPE_PHRASE[P.type] + ' ou polyvalent, beaucoup moins sinon.'}</span></li>
+            <li><b>Souplesse<small>15 %</small></b><span>${P.ter === 'mix' ? '100 s’il est mi-rigide, 73 s’il est très souple ou très rigide.' : '100 s’il a la souplesse cherchée, 78 s’il est mi-rigide, 37 sinon.'}</span></li>
+            <li><b>Pied<small>15 %</small></b><span>Selon le volume du chausson pour un pied ${P.foot.toLowerCase()}. 100 s’il existe en version pied fin ou large.</span></li>
+            <li><b>Priorité<small>15 %</small></b><span>${prio}</span></li>
+            <li><b>Budget<small>10 %</small></b><span>${P.budget >= 260 ? 'Pas de limite : toujours 100.' : '100 jusqu’à ' + P.budget + ' €, puis baisse vite (−25 points tous les 10 % de dépassement).'}</span></li>
+          </ul>
+          <div class="scale"><span><i class="match m-good">85+</i>Très adapté</span><span><i class="match m-mid">70–84</i>À essayer</span><span><i class="match m-low">&lt;70</i>Peu adapté</span></div>
+          <p class="info-sub">Quand la marque publie ses mesures (confort, asymétrie, griffe, flex chez EB), le score les utilise à la place de nos estimations.</p>
+          <button class="btn pri" data-close="1">Compris</button>
+        </div></div>`;
+        return;
+      }
+      if (!S.quiz) { host.innerHTML = ''; return; }
+      const step = QUIZ[S.quiz.i]; const cur = S.quiz.ans[step.k];
+      host.innerHTML = `<div class="scrim" data-close="1"><div class="sheet" role="dialog" aria-label="Trouver mon chausson">
+        <span class="grab"></span>
+        <div class="qprog">${QUIZ.map((_, i) => `<i class="${i <= S.quiz.i ? 'f' : ''}"></i>`).join('')}</div>
+        <span class="qn">Question ${S.quiz.i + 1} sur ${QUIZ.length}</span>
+        <h4>${step.q}</h4>
+        <div class="opts">${step.o.map(([v, t, sub]) => `<button class="opt ${cur === v ? 'on' : ''}" data-ans='${JSON.stringify(v)}'>${t}<small>${sub}</small></button>`).join('')}</div>
+        <button class="skip" data-close="1">${S.quiz.i ? 'Annuler' : 'Plus tard'}</button>
+      </div></div>`;
+    }
+
+    function render() {
+      $('[data-k=back]').hidden = S.view === 'list';
+      $('[data-k=quiz]').hidden = S.view !== 'list';
+      $('h2').textContent = S.view === 'list' ? 'Chaussons' : S.view === 'detail' ? '' : 'Comparer';
+      const keepFocus = document.activeElement && root.contains(document.activeElement) && document.activeElement.classList.contains('q');
+      view.innerHTML = S.view === 'list' ? renderList() : S.view === 'detail' ? renderDetail() : renderCompare();
+      const so = root.querySelector('.sort'); if (so) so.value = S.sort;
+      if (keepFocus) { const q = root.querySelector('.q'); q.focus(); q.setSelectionRange(q.value.length, q.value.length); }
+      const host = $('.cmp-host');
+      if (S.sel.length && S.view !== 'compare') {
+        host.innerHTML = `<div class="cmpbar"><span class="thumbs">${S.sel.map((i) => photo(SHOES[i])).join('')}</span><span>${S.sel.length === 1 ? 'Ajoutes-en un autre' : S.sel.length + ' chaussons'}</span><button data-go="compare" ${S.sel.length < 2 ? 'disabled' : ''}>Comparer</button></div>`;
+      } else host.innerHTML = '';
+      renderSheet();
+    }
+
+    function toggleSel(i) {
+      const k = S.sel.indexOf(i);
+      if (k >= 0) S.sel.splice(k, 1); else { if (S.sel.length >= 3) S.sel.shift(); S.sel.push(i); }
+    }
+
+    root.addEventListener('click', (ev) => {
+      const t = ev.target.closest('[data-gloss],[data-k],[data-flag],[data-type],[data-ter],[data-brand],[data-add],[data-open],[data-go],[data-rm],[data-ans],[data-close],[data-shop]');
+      if (!t) return;
+      const d = t.dataset;
+      if (d.close !== undefined && t.classList.contains('scrim') && ev.target !== t) return;
+      if (d.gloss) S.gloss = d.gloss;
+      else if (d.k === 'back') { S.view = S.view === 'compare' && S.detail !== null && S.from === 'detail' ? 'detail' : 'list'; view.scrollTop = 0; }
+      else if (d.k === 'quiz') S.quiz = { i: 0, ans: Object.assign({}, PROF) };
+      else if (d.k === 'info') S.info = true;
+      else if (d.k === 'terinfo') S.terInfo = true;
+      else if (d.flag) S[d.flag] = !S[d.flag];
+      else if (d.type) S.type = d.type;
+      else if (d.ter) S.ter = d.ter;
+      else if (d.brand) { S.brands.has(d.brand) ? S.brands.delete(d.brand) : S.brands.add(d.brand); }
+      else if (d.add !== undefined) toggleSel(+d.add);
+      else if (d.open !== undefined) { S.detail = +d.open; S.view = 'detail'; view.scrollTop = 0; }
+      else if (d.go) { S.from = S.view; S.view = d.go; view.scrollTop = 0; }
+      else if (d.rm !== undefined) { toggleSel(+d.rm); if (S.sel.length < 2) S.view = 'list'; }
+      else if (d.ans !== undefined) {
+        const step = QUIZ[S.quiz.i]; S.quiz.ans[step.k] = JSON.parse(d.ans);
+        if (S.quiz.i < QUIZ.length - 1) S.quiz.i++;
+        else { PROF = S.quiz.ans; S.quiz = null; S.sort = 'match'; S.view = 'list'; view.scrollTop = 0;
+          try { localStorage.setItem('vk-shoe-prof3',JSON.stringify(PROF)); } catch (e) {}
+          rerenderAll(); return; }
+      }
+      else if (d.close) { S.quiz = null; S.info = false; S.terInfo = false; S.gloss = null; }
+      else if (d.shop) { t.textContent = 'Lien revendeur'; return; }
+      render();
+    });
+    root.addEventListener('keydown', (ev) => { if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.dataset && ev.target.dataset.open !== undefined) { ev.preventDefault(); ev.target.click(); } });
+    root.addEventListener('change', (ev) => { if (ev.target.classList.contains('sort')) { S.sort = ev.target.value; render(); } });
+    root.addEventListener('input', (ev) => { if (ev.target.classList.contains('q')) { S.q = ev.target.value; render(); } });
+
+    const app = { render };
+    apps.push(app);
+    render();
+    return app;
+  }
+
+  const idx = (id) => byId(id).i;
+  document.querySelectorAll('[data-app]').forEach((el) => {
+    const kind = el.dataset.app;
+    if (kind === 'list') createApp(el, { sel: [idx('eb-guardian')] });
+    if (kind === 'detail') createApp(el, { view: 'detail', detail: idx('sc-vapor-v') });
+    if (kind === 'compare') createApp(el, { view: 'compare', sel: [idx('eb-guardian'), idx('sc-arpia-v'), idx('dk-vertika')] });
+  });
+})();
+</script>
+
+</body>
+</html>
