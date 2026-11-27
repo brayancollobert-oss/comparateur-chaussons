@@ -458,8 +458,12 @@ select { font-family: inherit; font-size: 13px; font-weight: 600; color: var(--f
   const badges = (s, full) => (s.fr ? `<span class="bd fr"><i class="flag"></i>${full ? 'Marque française' : 'FR'}</span>` : '') + (s.vegan ? `<span class="bd vg">${LEAF}Vegan</span>` : '');
   const byId = (id) => SHOES.find((s) => s.id === id);
 
-  let PROF = { lvl: 2, type: 'bloc', ter: 'mix', foot: 'Standard', prio: 'equil', budget: 150 };
-  try { const saved = JSON.parse(localStorage.getItem('vk-shoe-prof3') || 'null'); if (saved && saved.lvl && saved.type) PROF = saved; } catch (e) {}
+  let PROF = { lvl: 2, type: 'bloc', angle: 'mix', ter: 'mix', foot: 'Standard', prio: 'equil', budget: 150 };
+  try { const saved = JSON.parse(localStorage.getItem('vk-shoe-prof4') || 'null'); if (saved && saved.lvl && saved.type && saved.angle) PROF = saved; } catch (e) {}
+  // Inclinaison du mur → forme conseillée (0 plat, 1 cambré, 2 agressif)
+  const ANGLE = { dalle: 'Dalle', vert: 'Vertical', devers: 'Dévers', mix: 'Toutes inclinaisons' };
+  const ANGLE_FIT = { dalle: [100, 70, 30], vert: [80, 100, 65], devers: [30, 75, 100], mix: [75, 100, 80] };
+  const CLOSE = { Velcro: 'Velcro', Lacets: 'Lacets', Slipper: 'Ballerine' };
   // Penalties: practice type and terrain
   function typePen(want, has) {
     if (has === 'spe') return 22;
@@ -484,8 +488,8 @@ select { font-family: inherit; font-size: 13px; font-weight: 600; color: var(--f
   const fitsFoot = (vol, foot) => vol === 'HV + LV' || vol === foot || (vol === 'Standard + LV' && foot !== 'Large');
 
   // Score = moyenne pondérée de 6 critères notés de 0 à 100 (pas de plafond artificiel)
-  const WEIGHTS = { lvl: 25, type: 20, ter: 15, foot: 15, prio: 15, budget: 10 };
-  const CRIT = { lvl: 'Niveau', type: 'Pratique', ter: 'Souplesse', foot: 'Pied', prio: 'Priorité', budget: 'Budget' };
+  const WEIGHTS = { lvl: 22, type: 15, angle: 15, ter: 13, foot: 13, prio: 12, budget: 10 };
+  const CRIT = { lvl: 'Niveau', type: 'Pratique', angle: 'Inclinaison', ter: 'Souplesse', foot: 'Pied', prio: 'Priorité', budget: 'Budget' };
   // Indices 0-5 calculés à partir des données (officielles quand la marque les publie)
   const perfIdx = (s) => Math.min(5, 0.35 * s.asym + 0.35 * s.down + 0.3 * s.sens + (s.tech.sole && s.tech.sole <= 3.5 ? 0.3 : 0));
   const comfortIdx = (s) => s.tech.conf10 ? s.tech.conf10 / 2 : s.comfort;
@@ -500,6 +504,10 @@ select { font-family: inherit; font-size: 13px; font-weight: 600; color: var(--f
     if (s.type === 'spe') minus.push('Chausson spécialisé : ' + s.note.toLowerCase());
     else if (!tp) plus.push(s.type === 'poly' ? 'Polyvalent : convient aussi pour ' + (TYPE_PHRASE[P.type] === 'un peu de tout' ? 'toutes tes pratiques' : TYPE_PHRASE[P.type]) : 'Conçu pour ' + TYPE_PHRASE[s.type]);
     else minus.push(P.type === 'poly' ? 'Spécialisé ' + TYPE[s.type].toLowerCase() + ' : moins polyvalent' : 'Pensé pour ' + (TYPE_PHRASE[s.type] || 'autre chose') + ', pas pour ' + TYPE_PHRASE[P.type]);
+    part.angle = ANGLE_FIT[P.angle][s.shape];
+    if (part.angle >= 100) plus.push(P.angle === 'mix' ? 'Légèrement cambré : à l’aise de la dalle au dévers' : SHAPE[s.shape] + ' : la forme qu’il faut ' + (P.angle === 'dalle' ? 'en dalle' : P.angle === 'vert' ? 'sur le vertical' : 'en dévers'));
+    else if (part.angle <= 40) minus.push(P.angle === 'dalle' ? 'Très cambré : peu à l’aise en dalle' : 'Forme plate : peu efficace en dévers');
+    else if (part.angle <= 70) minus.push(s.shape === 2 ? 'Forme agressive : moins à l’aise ' + (P.angle === 'dalle' ? 'en dalle' : 'sur le vertical et en dalle') : s.shape === 0 ? 'Forme plate : limitée dans les dévers' : 'Légèrement cambré : moins à l’aise en dalle qu’un chausson plat');
     const rp = terPen(P.ter, s.ter); part.ter = Math.max(0, 100 - rp * 4.5);
     if (!rp) plus.push(s.ter === 'mix' ? 'Mi-rigide : se débrouille sur les petites prises comme en adhérence' : s.ter === 'adh' ? 'Souple : idéal en adhérence et sur les volumes' : 'Rigide : tient bien sur les petites prises');
     else if (s.ter === 'mix') minus.push(P.ter === 'adh' ? 'Mi-rigide : moins souple que ce que tu cherches' : 'Mi-rigide : moins rigide que ce que tu cherches');
@@ -592,6 +600,7 @@ select { font-family: inherit; font-size: 13px; font-weight: 600; color: var(--f
   const QUIZ = [
     { k: 'lvl', q: 'Tu grimpes à quel niveau ?', o: [[1, 'Je débute', 'Moins de 6 mois ou jusqu\'au 5'], [2, 'Intermédiaire', 'Du 6a au 6c'], [3, 'Confirmé', 'Du 7a au 7b+'], [4, 'Expert', '7c et plus']] },
     { k: 'type', q: 'Tu grimpes surtout…', o: [['bloc', 'En bloc', 'Dévers, talons, crochetages'], ['voie', 'En voie', 'Couennes, réglettes, longues séances'], ['poly', 'Un peu de tout', 'Bloc et voie selon les séances'], ['gv', 'En grande voie', 'Plusieurs longueurs, fissures, montagne']] },
+    { k: 'angle', q: 'Tu grimpes surtout sur…', o: [['dalle', 'De la dalle', 'Mur moins raide que la verticale'], ['vert', 'Du vertical', 'Murs droits, réglettes'], ['devers', 'Du dévers', 'Murs qui penchent vers toi, toits'], ['mix', 'Un peu de tout', 'Selon les séances']] },
     { k: 'ter', q: 'Tu préfères un chausson…', o: [['adh', 'Souple', 'Adhérence, volumes, pieds en friction'], ['grat', 'Rigide', 'Petites prises, réglettes, carres'], ['mix', 'Entre les deux', 'Mi-rigide, à l’aise partout']] },
     { k: 'foot', q: 'Ton pied est plutôt…', o: [['Fin', 'Fin', 'Talon étroit, le chausson flotte souvent'], ['Standard', 'Standard', 'Aucun problème particulier'], ['Large', 'Large', 'Avant-pied large ou cou-de-pied haut']] },
     { k: 'prio', q: 'Ce qui compte le plus pour toi ?', o: [['confort', 'Le confort', 'Garder les chaussons toute la séance'], ['equil', 'L\'équilibre', 'Confort et performance à parts égales'], ['perf', 'La performance', 'Un chausson agressif pour mes projets durs']] },
@@ -615,7 +624,7 @@ select { font-family: inherit; font-size: 13px; font-weight: 600; color: var(--f
   function rerenderAll() { apps.forEach((a) => a.render()); }
 
   function createApp(root, init) {
-    const S = Object.assign({ view: 'list', detail: null, sel: [], type: 'all', ter: 'all', brands: new Set(), fr: false, vegan: false, q: '', sort: 'match', quiz: null, info: false }, init);
+    const S = Object.assign({ view: 'list', detail: null, sel: [], type: 'all', ter: 'all', close: 'all', brands: new Set(), fr: false, vegan: false, q: '', sort: 'match', quiz: null, info: false }, init);
     root.innerHTML = `<div class="status"><span>9:41</span><span class="island"></span><span class="bat">5G <svg width="24" height="12" viewBox="0 0 24 12"><rect x=".5" y=".5" width="20" height="11" rx="3" fill="none" stroke="currentColor" opacity=".5"/><rect x="2" y="2" width="16" height="8" rx="1.6" fill="currentColor"/><rect x="21.5" y="4" width="1.8" height="4" rx=".9" fill="currentColor" opacity=".5"/></svg></span></div>
       <div class="appbar"><button class="icon-btn" data-k="back" aria-label="Retour">${ICON.back}</button><h2></h2><button class="icon-btn" data-k="quiz" aria-label="Trouver mon chausson">${ICON.spark}</button></div>
       <div class="view"></div><div class="cmp-host"></div>${NAV}<div class="sheet-host"></div>`;
@@ -624,7 +633,7 @@ select { font-family: inherit; font-size: 13px; font-weight: 600; color: var(--f
 
     function listShoes() {
       const q = S.q.trim().toLowerCase();
-      const L = SHOES.filter((s) => (S.type === 'all' || s.type === S.type) && (S.ter === 'all' || s.ter === S.ter) && (!S.brands.size || S.brands.has(s.b)) && (!S.fr || s.fr) && (!S.vegan || s.vegan) && (!q || (BRANDS[s.b] + ' ' + s.m + ' ' + (BRAND_SUB[s.b] || '')).toLowerCase().includes(q)))
+      const L = SHOES.filter((s) => (S.type === 'all' || s.type === S.type) && (S.ter === 'all' || s.ter === S.ter) && (S.close === 'all' || s.close === S.close) && (!S.brands.size || S.brands.has(s.b)) && (!S.fr || s.fr) && (!S.vegan || s.vegan) && (!q || (BRANDS[s.b] + ' ' + s.m + ' ' + (BRAND_SUB[s.b] || '')).toLowerCase().includes(q)))
         .map((s) => ({ s, e: evaluate(s) }));
       const k = S.sort;
       L.sort((x, y) => k === 'price' ? x.s.p - y.s.p : k === 'comfort' ? y.s.comfort - x.s.comfort || y.e.score - x.e.score : k === 'perf' ? (y.s.down + y.s.asym) - (x.s.down + x.s.asym) || x.s.p - y.s.p : y.e.score - x.e.score || x.s.p - y.s.p);
@@ -634,12 +643,13 @@ select { font-family: inherit; font-size: 13px; font-weight: 600; color: var(--f
     function renderList() {
       const L = listShoes();
       const P = PROF;
-      const profTxt = [LV[P.lvl], TYPE[P.type], 'chausson ' + TER[P.ter].toLowerCase(), 'pied ' + P.foot.toLowerCase(), P.budget >= 260 ? 'sans limite' : '≤ ' + P.budget + ' €'].join(' · ');
+      const profTxt = [LV[P.lvl], TYPE[P.type], ANGLE[P.angle].toLowerCase(), 'chausson ' + TER[P.ter].toLowerCase(), 'pied ' + P.foot.toLowerCase(), P.budget >= 260 ? 'sans limite' : '≤ ' + P.budget + ' €'].join(' · ');
       const discChips = [['all', 'Tous les types'], ['bloc', 'Bloc'], ['voie', 'Voie'], ['poly', 'Polyvalent'], ['gv', 'Grande voie'], ['spe', 'Spécial']].map(([k, v]) => `<button class="chip ${S.type === k ? 'on' : ''}" data-type="${k}">${v}</button>`).join('');
       const terSeg = `<div class="seg-row"><div class="seg">${[['all', 'Tous'], ['adh', 'Souple'], ['grat', 'Rigide'], ['mix', 'Mi-rigide']].map(([k, v]) => `<button class="${S.ter === k ? 'on' : ''}" data-ter="${k}">${v}</button>`).join('')}</div><button class="info-btn ghost" data-k="terinfo" aria-label="Souple ou rigide ?">i</button></div>`;
+      const closeChips = [['all', 'Toutes fermetures'], ['Velcro', 'Velcro'], ['Lacets', 'Lacets'], ['Slipper', 'Ballerine']].map(([k, v]) => `<button class="chip ${S.close === k ? 'on' : ''}" data-close-f="${k}">${v}</button>`).join('') + `<button class="info-btn ghost mini" data-gloss="Fermeture" aria-label="Quelle fermeture ?">i</button>`;
       const flagChips = `<button class="chip ${S.fr ? 'on' : ''}" data-flag="fr"><i class="flag"></i>Français</button><button class="chip ${S.vegan ? 'on' : ''}" data-flag="vegan">${LEAF} Vegan</button>`;
       const brandChips = flagChips + Object.entries(BRANDS).map(([k, v]) => `<button class="chip ${S.brands.has(k) ? 'on' : ''}" data-brand="${k}">${v}${BRAND_SUB[k] ? ' · ' + BRAND_SUB[k] : ''}</button>`).join('');
-      const showSpot = !S.q && !S.brands.size && !S.fr && !S.vegan && S.type === 'all' && S.ter === 'all';
+      const showSpot = !S.q && !S.brands.size && !S.fr && !S.vegan && S.type === 'all' && S.ter === 'all' && S.close === 'all';
       const spot = showSpot ? `<button class="eb-link" data-brand="EB"><i class="flag"></i>Découvrir EB, marque française<span aria-hidden="true">›</span></button>` : '';
       const cards = L.map(({ s, e }) => {
         const on = S.sel.includes(s.i);
@@ -655,6 +665,7 @@ select { font-family: inherit; font-size: 13px; font-weight: 600; color: var(--f
         <div class="profile"><div class="txt"><div class="lbl">Recommandé pour toi <button class="info-btn" data-k="info" aria-label="Comment est calculé le score">i</button></div><div class="val">${profTxt}</div></div><button data-k="quiz">Modifier</button></div>
         <div class="chips">${discChips}</div>
         ${terSeg}
+        <div class="chips">${closeChips}</div>
         <div class="chips">${brandChips}</div>
         <div class="listhead"><span class="n"><b>${L.length}</b> chaussons</span>
           <select class="sort" aria-label="Trier"><option value="match">Pour toi</option><option value="price">Prix croissant</option><option value="perf">Plus agressifs</option><option value="comfort">Plus confortables</option></select></div>
@@ -672,7 +683,7 @@ select { font-family: inherit; font-size: 13px; font-weight: 600; color: var(--f
         <div class="panel"><h3>Pour ton profil</h3><ul class="why">${e.plus.map((t) => `<li><span class="b p">✓</span>${t}</li>`).join('')}${e.minus.map((t) => `<li><span class="b m">!</span>${t}</li>`).join('')}</ul></div>
         <div class="panel"><h3>Caractéristiques</h3>
           ${[['Cambrure', s.down], ['Rigidité', s.stiff], ['Asymétrie', s.asym], ['Confort', s.comfort], ['Sensibilité', s.sens]].map(([k, v]) => `<div class="spec"><span>${k}${ib(k)}</span>${bar5(v)}<b>${v}/5</b></div>`).join('')}
-          <dl class="kv"><dt>Type${ib('Type')}</dt><dd>${TYPE[s.type]}</dd><dt>Souplesse${ib('Souplesse')}</dt><dd>${TER[s.ter]}</dd><dt>Forme${ib('Forme')}</dt><dd>${SHAPE[s.shape]}</dd><dt>Fermeture${ib('Fermeture')}</dt><dd>${s.close}</dd>${s.tech.rub || s.tech.sole ? '' : `<dt>Gomme${ib('Gomme')}</dt><dd>${esc(s.rub)}</dd>`}<dt>Volume${ib('Volume')}</dt><dd>${s.vol}</dd>${s.note ? `<dt>À savoir${ib('À savoir')}</dt><dd>${esc(s.note)}</dd>` : ''}</dl></div>
+          <dl class="kv"><dt>Type${ib('Type')}</dt><dd>${TYPE[s.type]}</dd><dt>Souplesse${ib('Souplesse')}</dt><dd>${TER[s.ter]}</dd><dt>Forme${ib('Forme')}</dt><dd>${SHAPE[s.shape]}</dd><dt>Fermeture${ib('Fermeture')}</dt><dd>${CLOSE[s.close]}</dd>${s.tech.rub || s.tech.sole ? '' : `<dt>Gomme${ib('Gomme')}</dt><dd>${esc(s.rub)}</dd>`}<dt>Volume${ib('Volume')}</dt><dd>${s.vol}</dd>${s.note ? `<dt>À savoir${ib('À savoir')}</dt><dd>${esc(s.note)}</dd>` : ''}</dl></div>
         ${techPanel(s)}
         <div class="panel"><h3>Le conseil du coach</h3><div class="coach"><span class="av">BC</span><span>${coachNote(s)}</span></div></div>
         <div class="panel"><h3>Travaille tes pieds</h3>${links.map(([t, sub]) => `<div class="link-row"><span class="ic">${ICON.play}</span><span>${t}<small>${sub}</small></span></div>`).join('')}</div>
@@ -729,7 +740,7 @@ select { font-family: inherit; font-size: 13px; font-weight: 600; color: var(--f
           ${row('Rigidité', ...num('stiff'))}
           ${row('Asymétrie', ...num('asym'))}
           ${row('Labels', items.map((s) => s.fr || s.vegan ? `<span class="c-meta">${badges(s)}</span>` : '—'))}
-          ${row('Fermeture', items.map((s) => s.close))}
+          ${row('Fermeture', items.map((s) => CLOSE[s.close]))}
           ${row('Gomme', items.map((s) => esc(s.rub)))}
           ${row('Volume', items.map((s) => s.vol))}
         </div>`;
@@ -771,11 +782,12 @@ select { font-family: inherit; font-size: 13px; font-weight: 600; color: var(--f
           <p class="info-lede">Il indique à quel point un chausson correspond à <b>ton profil</b>. Ce n'est pas une note de qualité : un chausson d'expert peut avoir un score bas pour un débutant.</p>
           <p class="info-sub">Chaque critère est noté sur 100, puis pondéré :</p>
           <ul class="rules">
-            <li><b>Niveau<small>25 %</small></b><span>100 si conçu pour ton niveau (${LV[P.lvl].toLowerCase()}), 55 un cran au-dessus, 75 un cran en dessous.</span></li>
-            <li><b>Pratique<small>20 %</small></b><span>${P.type === 'poly' ? 'Un chausson polyvalent a 100, un spécialisé 76.' : '100 s’il est conçu pour ' + TYPE_PHRASE[P.type] + ' ou polyvalent, beaucoup moins sinon.'}</span></li>
-            <li><b>Souplesse<small>15 %</small></b><span>${P.ter === 'mix' ? '100 s’il est mi-rigide, 73 s’il est très souple ou très rigide.' : '100 s’il a la souplesse cherchée, 78 s’il est mi-rigide, 37 sinon.'}</span></li>
-            <li><b>Pied<small>15 %</small></b><span>Selon le volume du chausson pour un pied ${P.foot.toLowerCase()}. 100 s’il existe en version pied fin ou large.</span></li>
-            <li><b>Priorité<small>15 %</small></b><span>${prio}</span></li>
+            <li><b>Niveau<small>22 %</small></b><span>100 si conçu pour ton niveau (${LV[P.lvl].toLowerCase()}), 55 un cran au-dessus, 75 un cran en dessous.</span></li>
+            <li><b>Pratique<small>15 %</small></b><span>${P.type === 'poly' ? 'Un chausson polyvalent a 100, un spécialisé 76.' : '100 s’il est conçu pour ' + TYPE_PHRASE[P.type] + ' ou polyvalent, beaucoup moins sinon.'}</span></li>
+            <li><b>Inclinaison<small>15 %</small></b><span>Selon la forme du chausson. ${P.angle === 'dalle' ? 'En dalle : 100 s’il est plat, 70 légèrement cambré, 30 agressif.' : P.angle === 'vert' ? 'Sur le vertical : 100 s’il est légèrement cambré, 80 plat, 65 agressif.' : P.angle === 'devers' ? 'En dévers : 100 s’il est agressif, 75 légèrement cambré, 30 plat.' : 'Un peu de tout : 100 s’il est légèrement cambré, 80 agressif, 75 plat.'}</span></li>
+            <li><b>Souplesse<small>13 %</small></b><span>${P.ter === 'mix' ? '100 s’il est mi-rigide, 73 s’il est très souple ou très rigide.' : '100 s’il a la souplesse cherchée, 78 s’il est mi-rigide, 37 sinon.'}</span></li>
+            <li><b>Pied<small>13 %</small></b><span>Selon le volume du chausson pour un pied ${P.foot.toLowerCase()}. 100 s’il existe en version pied fin ou large.</span></li>
+            <li><b>Priorité<small>12 %</small></b><span>${prio}</span></li>
             <li><b>Budget<small>10 %</small></b><span>${P.budget >= 260 ? 'Pas de limite : toujours 100.' : '100 jusqu’à ' + P.budget + ' €, puis baisse vite (−25 points tous les 10 % de dépassement).'}</span></li>
           </ul>
           <div class="scale"><span><i class="match m-good">85+</i>Très adapté</span><span><i class="match m-mid">70–84</i>À essayer</span><span><i class="match m-low">&lt;70</i>Peu adapté</span></div>
@@ -817,11 +829,12 @@ select { font-family: inherit; font-size: 13px; font-weight: 600; color: var(--f
     }
 
     root.addEventListener('click', (ev) => {
-      const t = ev.target.closest('[data-gloss],[data-k],[data-flag],[data-type],[data-ter],[data-brand],[data-add],[data-open],[data-go],[data-rm],[data-ans],[data-close],[data-shop]');
+      const t = ev.target.closest('[data-gloss],[data-close-f],[data-k],[data-flag],[data-type],[data-ter],[data-brand],[data-add],[data-open],[data-go],[data-rm],[data-ans],[data-close],[data-shop]');
       if (!t) return;
       const d = t.dataset;
       if (d.close !== undefined && t.classList.contains('scrim') && ev.target !== t) return;
       if (d.gloss) S.gloss = d.gloss;
+      else if (d.closeF) S.close = d.closeF;
       else if (d.k === 'back') { S.view = S.view === 'compare' && S.detail !== null && S.from === 'detail' ? 'detail' : 'list'; view.scrollTop = 0; }
       else if (d.k === 'quiz') S.quiz = { i: 0, ans: Object.assign({}, PROF) };
       else if (d.k === 'info') S.info = true;
@@ -838,7 +851,7 @@ select { font-family: inherit; font-size: 13px; font-weight: 600; color: var(--f
         const step = QUIZ[S.quiz.i]; S.quiz.ans[step.k] = JSON.parse(d.ans);
         if (S.quiz.i < QUIZ.length - 1) S.quiz.i++;
         else { PROF = S.quiz.ans; S.quiz = null; S.sort = 'match'; S.view = 'list'; view.scrollTop = 0;
-          try { localStorage.setItem('vk-shoe-prof3',JSON.stringify(PROF)); } catch (e) {}
+          try { localStorage.setItem('vk-shoe-prof4',JSON.stringify(PROF)); } catch (e) {}
           rerenderAll(); return; }
       }
       else if (d.close) { S.quiz = null; S.info = false; S.terInfo = false; S.gloss = null; }
